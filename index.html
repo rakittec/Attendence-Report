@@ -3,12 +3,26 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- ============================================================
+         CSP: Izinkan eval & inline untuk keperluan lokal
+         ============================================================ -->
+    <meta http-equiv="Content-Security-Policy"
+          content="
+            script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdnjs.cloudflare.com;
+            worker-src blob:;
+            connect-src *;
+          " />
+
     <title>PT Maju Jaya - Rekap Absensi</title>
+
+    <!-- ===== LIBRARY ===== -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js">
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js">
     </script>
+
     <style>
         /* ============================================================
            RESET & VARIABLES
@@ -51,7 +65,7 @@
             --border: rgba(26, 42, 108, 0.08);
             --shadow: 0 4px 20px rgba(26, 42, 108, 0.06);
             --shadow-hover: 0 8px 32px rgba(26, 42, 108, 0.12);
-            --shadow-modal: 0 16px 48px rgba(26, 42, 108, 0.12);
+            --shadow-modal: 0 16px 48px rgba(26, 42, 108, 0.18);
             --radius: 16px;
             --radius-sm: 12px;
             --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -72,7 +86,7 @@
             --border: rgba(200, 180, 240, 0.10);
             --shadow: 0 4px 20px rgba(0, 0, 0, 0.40);
             --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.50);
-            --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.50);
+            --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.55);
             --primary: #4a6aaa;
             --primary-light: #6a8aca;
             --primary-dark: #2a4a8a;
@@ -91,7 +105,7 @@
             --border: rgba(0, 0, 0, 0.10);
             --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
             --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.12);
-            --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.12);
+            --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.16);
             --primary: #1a1a1a;
             --primary-light: #333333;
             --primary-dark: #000000;
@@ -581,7 +595,7 @@
            ============================================================ */
         .chart-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: 14px;
             margin-bottom: 20px;
         }
@@ -619,7 +633,7 @@
         }
 
         /* ============================================================
-           FILTER
+           FILTER SECTION
            ============================================================ */
         .filter-section {
             background: var(--bg-card);
@@ -641,6 +655,7 @@
             flex-wrap: wrap;
             gap: 12px;
             align-items: center;
+            flex: 1;
         }
 
         .filter-group {
@@ -671,6 +686,13 @@
             outline: none;
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(26, 42, 108, 0.06);
+        }
+
+        .filter-right {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-shrink: 0;
         }
 
         /* ============================================================
@@ -880,8 +902,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(26, 42, 108, 0.40);
-            backdrop-filter: blur(4px);
+            background: rgba(0, 0, 0, 0.65);
             z-index: 1000;
             display: none;
             align-items: center;
@@ -903,17 +924,17 @@
             box-shadow: var(--shadow-modal);
             border: 1px solid var(--border);
             position: relative;
-            animation: slideUp 0.4s ease;
+            animation: slideUp 0.35s ease;
         }
 
         @keyframes slideUp {
             from {
                 opacity: 0;
-                transform: translateY(30px);
+                transform: translateY(30px) scale(0.97);
             }
             to {
                 opacity: 1;
-                transform: translateY(0);
+                transform: translateY(0) scale(1);
             }
         }
 
@@ -968,7 +989,6 @@
             margin-top: 4px;
         }
 
-        /* LANDSCAPE: DUA KOLOM */
         .modal-body {
             display: grid;
             grid-template-columns: 1fr 1.6fr;
@@ -976,7 +996,6 @@
             margin-bottom: 16px;
         }
 
-        /* KOLOM KIRI - DATA KARYAWAN */
         .modal-left {
             display: flex;
             flex-direction: column;
@@ -1017,7 +1036,6 @@
             grid-column: 1 / -1;
         }
 
-        /* STATISTIK - 4 Card Kecil */
         .modal-stats {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -1065,7 +1083,6 @@
             color: var(--primary);
         }
 
-        /* KOLOM KANAN - KALENDER */
         .modal-right {
             display: flex;
             flex-direction: column;
@@ -1355,7 +1372,6 @@
             background: #aaaaaa;
         }
 
-        /* MODAL ACTIONS */
         .modal-actions {
             display: flex;
             gap: 10px;
@@ -1765,6 +1781,13 @@
             .filter-group select {
                 width: 100%;
                 min-width: unset;
+            }
+            .filter-right {
+                justify-content: stretch;
+            }
+            .filter-right .btn {
+                width: 100%;
+                justify-content: center;
             }
 
             .employee-detail-container {
@@ -2232,7 +2255,6 @@
                 display: none !important;
             }
 
-            /* status thermal */
             .modal-right .calendar-grid .day-cell.hadir {
                 background: #d4edda !important;
                 border-color: #1a8a5a !important;
@@ -2292,7 +2314,6 @@
             }
         }
 
-        /* print thermal preview simulation */
         @media screen and (max-width: 400px) {
             .modal-right .calendar-grid .day-cell {
                 min-height: 28px;
@@ -2410,7 +2431,9 @@
                         </select>
                     </div>
                 </div>
-                <button class="btn btn-accent" onclick="exportData()"><i class="fas fa-download"></i> Export Data</button>
+                <div class="filter-right">
+                    <button class="btn btn-accent" onclick="exportData()"><i class="fas fa-download"></i> Export Data</button>
+                </div>
             </div>
 
             <div class="table-container">
@@ -2445,7 +2468,9 @@
                     </div>
                     <span style="font-size:12px;font-weight:600;color:var(--text-muted);" id="filteredCount"></span>
                 </div>
-                <button class="btn btn-accent" onclick="openAddModal()"><i class="fas fa-plus"></i> Tambah Karyawan</button>
+                <div class="filter-right">
+                    <button class="btn btn-accent" onclick="openAddModal()"><i class="fas fa-plus"></i> Tambah Karyawan</button>
+                </div>
             </div>
 
             <div class="detail-search">
@@ -2580,7 +2605,6 @@
             <div class="modal">
                 <button class="modal-close" onclick="closeDetailModal()"><i class="fas fa-times"></i></button>
 
-                <!-- HEADER -->
                 <div class="modal-header">
                     <div>
                         <h2 id="detailName">Nama Karyawan</h2>
@@ -2589,12 +2613,9 @@
                     <span class="badge-accent" id="detailStatus">Aktif</span>
                 </div>
 
-                <!-- BODY: DUA KOLOM -->
                 <div class="modal-body">
 
-                    <!-- KOLOM KIRI: DATA KARYAWAN -->
                     <div class="modal-left">
-                        <!-- Info Detail -->
                         <div class="info-grid">
                             <div class="item"><span class="lbl">Telepon</span><span class="val" id="detailPhone">-</span></div>
                             <div class="item"><span class="lbl">Bergabung</span><span class="val" id="detailJoinDate">-</span></div>
@@ -2604,7 +2625,6 @@
                             <div class="item full"><span class="lbl">Keterangan Potongan</span><span class="val" id="detailDeductionNote">-</span></div>
                         </div>
 
-                        <!-- Statistik -->
                         <div class="modal-stats" id="detailStats">
                             <div class="stat-item hadir"><div class="num" id="statHadir">0</div><div class="lbl">Hadir</div></div>
                             <div class="stat-item izin"><div class="num" id="statIzin">0</div><div class="lbl">Izin</div></div>
@@ -2613,7 +2633,6 @@
                         </div>
                     </div>
 
-                    <!-- KOLOM KANAN: KALENDER -->
                     <div class="modal-right">
                         <div class="calendar-container" style="box-shadow:none;padding:0;border:none;background:transparent;">
                             <div class="calendar-header">
@@ -2642,7 +2661,6 @@
 
                 </div>
 
-                <!-- ACTIONS -->
                 <div class="modal-actions">
                     <button class="btn btn-primary" onclick="printDetail()"><i class="fas fa-print"></i> Cetak Biasa</button>
                     <button class="btn btn-outline" onclick="printThermal()"><i class="fas fa-receipt"></i> Cetak Thermal</button>
@@ -2991,10 +3009,9 @@
         }
 
         // ============================================================
-        // DETAIL MODAL - LANDSCAPE DUA KOLOM (DIPERBAIKI)
+        // DETAIL MODAL
         // ============================================================
         function openDetailModal(userId) {
-            // Jika modal sudah terbuka, tutup dulu untuk menghindari konflik
             const modalEl = document.getElementById('detailModal');
             if (modalEl.classList.contains('show')) {
                 closeDetailModal();
@@ -3004,7 +3021,6 @@
             if (!emp) return;
             detailCurrentEmployee = emp;
 
-            // Pastikan semua elemen yang akan diisi ada, jika tidak ada, buat fallback
             const setText = (id, val) => {
                 const el = document.getElementById(id);
                 if (el) el.textContent = val;
@@ -3128,14 +3144,13 @@
             detailCurrentEmployee = null;
         }
 
-        // Helper untuk set textContent dengan aman
         function setText(id, val) {
             const el = document.getElementById(id);
             if (el) el.textContent = val;
         }
 
         // ============================================================
-        // PRINT NORMAL - dual kolom (tidak diubah)
+        // PRINT FUNCTIONS (disingkat)
         // ============================================================
         function printDetail() {
             if (!detailCurrentEmployee) return;
@@ -3166,86 +3181,76 @@
             const daysInMonth = new Date(detailYear, detailMonth + 1, 0).getDate();
             const firstDay = new Date(detailYear, detailMonth, 1).getDay();
 
-            // Build calendar grid HTML
             let calHtml = '';
             const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-            for (let i = 0; i < 7; i++) {
-                calHtml += `<div class="day-name">${dayNames[i]}</div>`;
-            }
-            for (let i = 0; i < firstDay; i++) {
-                calHtml += `<div class="day-cell other-month"></div>`;
-            }
+            for (let i = 0; i < 7; i++) calHtml += `<div class="day-name">${dayNames[i]}</div>`;
+            for (let i = 0; i < firstDay; i++) calHtml += `<div class="day-cell other-month"></div>`;
             for (let d = 1; d <= daysInMonth; d++) {
                 const dateStr = new Date(detailYear, detailMonth, d).toISOString().slice(0, 10);
                 const status = att[dateStr] || 'belum';
                 const info = statusLabels[status] || statusLabels['belum'];
-                const cls = info.cls;
-                const label = info.label;
                 calHtml += `
-                            <div class="day-cell ${cls}">
+                            <div class="day-cell ${info.cls}">
                                 <div class="date-num">${d}</div>
-                                <div class="status-label">${label}</div>
+                                <div class="status-label">${info.label}</div>
                             </div>
                         `;
             }
 
             const printWin = window.open('', '_blank', 'width=900,height=700');
             printWin.document.write(`
-                        <html><head>
-                            <title>Laporan Karyawan - ${emp.name}</title>
-                            <style>
-                                body { font-family: 'Inter', -apple-system, sans-serif; padding: 20px; color: #1a1e30; background: #fff; font-weight: 500; }
-                                .header { border-bottom: 3px solid #1a2a6c; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
-                                .header h2 { font-size: 20px; font-weight: 700; margin: 0; }
-                                .header .sub { color: #6b7088; font-size: 12px; font-weight: 500; }
-                                .header .company { font-size: 13px; color: #1a2a6c; font-weight: 600; }
-                                .badge-accent { background: #1a2a6c; color: #fff; padding: 2px 12px; border-radius: 20px; font-size: 10px; font-weight: 600; display: inline-block; }
-                                .body-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 20px; }
-                                .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; padding: 12px 16px; background: #f7f8fa; border-radius: 8px; border: 1px solid #e2e5ed; }
-                                .info-grid .item { display: flex; flex-direction: column; }
-                                .info-grid .item .lbl { font-size: 9px; color: #6b7088; text-transform: uppercase; letter-spacing: 0.3px; font-weight: 700; }
-                                .info-grid .item .val { font-weight: 700; font-size: 13px; }
-                                .info-grid .item.full { grid-column: 1 / -1; }
-                                .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
-                                .stat-item { background: #f7f8fa; padding: 6px 6px; border-radius: 6px; text-align: center; border: 1px solid #e2e5ed; }
-                                .stat-item .num { font-size: 18px; font-weight: 700; }
-                                .stat-item .lbl { font-size: 9px; color: #6b7088; font-weight: 500; text-transform: uppercase; }
-                                .stat-item.hadir .num { color: #1a8a5a; }
-                                .stat-item.izin .num { color: #b8860b; }
-                                .stat-item.tidak .num { color: #c0392b; }
-                                .stat-item.persen .num { color: #1a2a6c; }
-                                .calendar-container { background: #f7f8fa; border-radius: 8px; padding: 12px 14px; border: 1px solid #e2e5ed; }
-                                .calendar-container h3 { font-size: 14px; margin-bottom: 6px; }
-                                .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
-                                .calendar-grid .day-name { text-align: center; font-size: 8px; font-weight: 700; color: #6b7088; padding: 3px 0; text-transform: uppercase; }
-                                .calendar-grid .day-cell { text-align: center; padding: 4px 2px; border-radius: 4px; border: 1px solid #e2e5ed; font-size: 9px; font-weight: 600; background: #fff; display: flex; flex-direction: column; align-items: center; }
-                                .calendar-grid .day-cell .date-num { font-size: 11px; font-weight: 700; }
-                                .calendar-grid .day-cell .status-label { font-size: 6px; font-weight: 600; padding: 1px 4px; border-radius: 8px; }
-                                .calendar-grid .day-cell.hadir { background: #d4edda; border-color: #1a8a5a; }
-                                .calendar-grid .day-cell.hadir .status-label { background: #1a8a5a; color: #fff; }
-                                .calendar-grid .day-cell.izin { background: #fff3cd; border-color: #b8860b; }
-                                .calendar-grid .day-cell.izin .status-label { background: #b8860b; color: #fff; }
-                                .calendar-grid .day-cell.tidak { background: #f8d7da; border-color: #c0392b; }
-                                .calendar-grid .day-cell.tidak .status-label { background: #c0392b; color: #fff; }
-                                .calendar-grid .day-cell.libur { background: #d6d8e8; border-color: #6b7088; }
-                                .calendar-grid .day-cell.libur .status-label { background: #6b7088; color: #fff; }
-                                .calendar-grid .day-cell.belum { background: #eaeaea; border-color: #ccc; opacity: 0.7; }
-                                .calendar-grid .day-cell.belum .status-label { background: #aaa; color: #fff; }
-                                .calendar-grid .day-cell.other-month { opacity: 0.15; background: #f5f5f5; border-color: #eee; }
-                                .footer { margin-top: 16px; text-align: center; color: #9ea3b8; font-size: 9px; border-top: 1px solid #e2e5ed; padding-top: 10px; }
-                                .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; justify-content: center; border-top: 1px solid #e2e5ed; padding-top: 8px; }
-                                .legend .item { display: flex; align-items: center; gap: 4px; font-size: 8px; color: #6b7088; font-weight: 600; }
-                                .legend .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; border: 1px solid #ddd; }
-                                .legend .dot.h { background: #1a8a5a; }
-                                .legend .dot.i { background: #b8860b; }
-                                .legend .dot.t { background: #c0392b; }
-                                .legend .dot.l { background: #6b7088; }
-                                .legend .dot.b { background: #aaa; }
-                                .modal-actions { display: none; }
-                                .modal-close { display: none; }
-                                .btn-print-only { display: none; }
-                                @media print { body { padding: 10px; } .body-grid { display: grid !important; } }
-                            </style>
+                        <html><head><title>Laporan Karyawan - ${emp.name}</title>
+                        <style>
+                            body { font-family: 'Inter', sans-serif; padding: 20px; color: #1a1e30; background: #fff; }
+                            .header { border-bottom: 3px solid #1a2a6c; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+                            .header h2 { font-size: 20px; font-weight: 700; margin: 0; }
+                            .header .sub { color: #6b7088; font-size: 12px; font-weight: 500; }
+                            .header .company { font-size: 13px; color: #1a2a6c; font-weight: 600; }
+                            .badge-accent { background: #1a2a6c; color: #fff; padding: 2px 12px; border-radius: 20px; font-size: 10px; font-weight: 600; display: inline-block; }
+                            .body-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 20px; }
+                            .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; padding: 12px 16px; background: #f7f8fa; border-radius: 8px; border: 1px solid #e2e5ed; }
+                            .info-grid .item { display: flex; flex-direction: column; }
+                            .info-grid .item .lbl { font-size: 9px; color: #6b7088; text-transform: uppercase; letter-spacing: 0.3px; font-weight: 700; }
+                            .info-grid .item .val { font-weight: 700; font-size: 13px; }
+                            .info-grid .item.full { grid-column: 1 / -1; }
+                            .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+                            .stat-item { background: #f7f8fa; padding: 6px; border-radius: 6px; text-align: center; border: 1px solid #e2e5ed; }
+                            .stat-item .num { font-size: 18px; font-weight: 700; }
+                            .stat-item .lbl { font-size: 9px; color: #6b7088; text-transform: uppercase; }
+                            .stat-item.hadir .num { color: #1a8a5a; }
+                            .stat-item.izin .num { color: #b8860b; }
+                            .stat-item.tidak .num { color: #c0392b; }
+                            .stat-item.persen .num { color: #1a2a6c; }
+                            .calendar-container { background: #f7f8fa; border-radius: 8px; padding: 12px 14px; border: 1px solid #e2e5ed; }
+                            .calendar-container h3 { font-size: 14px; margin-bottom: 6px; }
+                            .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+                            .calendar-grid .day-name { text-align: center; font-size: 8px; font-weight: 700; color: #6b7088; padding: 3px 0; text-transform: uppercase; }
+                            .calendar-grid .day-cell { text-align: center; padding: 4px 2px; border-radius: 4px; border: 1px solid #e2e5ed; font-size: 9px; font-weight: 600; background: #fff; display: flex; flex-direction: column; align-items: center; }
+                            .calendar-grid .day-cell .date-num { font-size: 11px; font-weight: 700; }
+                            .calendar-grid .day-cell .status-label { font-size: 6px; font-weight: 600; padding: 1px 4px; border-radius: 8px; }
+                            .calendar-grid .day-cell.hadir { background: #d4edda; border-color: #1a8a5a; }
+                            .calendar-grid .day-cell.hadir .status-label { background: #1a8a5a; color: #fff; }
+                            .calendar-grid .day-cell.izin { background: #fff3cd; border-color: #b8860b; }
+                            .calendar-grid .day-cell.izin .status-label { background: #b8860b; color: #fff; }
+                            .calendar-grid .day-cell.tidak { background: #f8d7da; border-color: #c0392b; }
+                            .calendar-grid .day-cell.tidak .status-label { background: #c0392b; color: #fff; }
+                            .calendar-grid .day-cell.libur { background: #d6d8e8; border-color: #6b7088; }
+                            .calendar-grid .day-cell.libur .status-label { background: #6b7088; color: #fff; }
+                            .calendar-grid .day-cell.belum { background: #eaeaea; border-color: #ccc; opacity: 0.7; }
+                            .calendar-grid .day-cell.belum .status-label { background: #aaa; color: #fff; }
+                            .calendar-grid .day-cell.other-month { opacity: 0.15; background: #f5f5f5; border-color: #eee; }
+                            .footer { margin-top: 16px; text-align: center; color: #9ea3b8; font-size: 9px; border-top: 1px solid #e2e5ed; padding-top: 10px; }
+                            .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; justify-content: center; border-top: 1px solid #e2e5ed; padding-top: 8px; }
+                            .legend .item { display: flex; align-items: center; gap: 4px; font-size: 8px; color: #6b7088; font-weight: 600; }
+                            .legend .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; border: 1px solid #ddd; }
+                            .legend .dot.h { background: #1a8a5a; }
+                            .legend .dot.i { background: #b8860b; }
+                            .legend .dot.t { background: #c0392b; }
+                            .legend .dot.l { background: #6b7088; }
+                            .legend .dot.b { background: #aaa; }
+                            .modal-actions, .modal-close, .btn-print-only { display: none; }
+                            @media print { body { padding: 10px; } .body-grid { display: grid !important; } }
+                        </style>
                         </head><body>
                             <div class="header">
                                 <div>
@@ -3255,9 +3260,7 @@
                                 </div>
                                 <span class="badge-accent">Laporan Absensi</span>
                             </div>
-
                             <div class="body-grid">
-                                <!-- KIRI -->
                                 <div>
                                     <div class="info-grid">
                                         <div class="item"><span class="lbl">Telepon</span><span class="val">${emp.phone || '-'}</span></div>
@@ -3267,7 +3270,6 @@
                                         <div class="item full"><span class="lbl">Alamat</span><span class="val">${emp.address || '-'}</span></div>
                                         <div class="item full"><span class="lbl">Keterangan Potongan</span><span class="val">${emp.deductionNote || '-'}</span></div>
                                     </div>
-
                                     <div class="stats">
                                         <div class="stat-item hadir"><div class="num">${hadir}</div><div class="lbl">Hadir</div></div>
                                         <div class="stat-item izin"><div class="num">${izin}</div><div class="lbl">Izin</div></div>
@@ -3275,8 +3277,6 @@
                                         <div class="stat-item persen"><div class="num">${pct}%</div><div class="lbl">Kehadiran</div></div>
                                     </div>
                                 </div>
-
-                                <!-- KANAN: KALENDER -->
                                 <div class="calendar-container">
                                     <h3>${monthNames[detailMonth]} ${detailYear}</h3>
                                     <div class="calendar-grid">${calHtml}</div>
@@ -3289,22 +3289,15 @@
                                     </div>
                                 </div>
                             </div>
-
                             <div class="footer">Dicetak pada: ${new Date().toLocaleString('id-ID')}</div>
                             <script>
-                                window.onload = function() {
-                                    window.print();
-                                    setTimeout(function(){ window.close(); }, 1500);
-                                }
+                                window.onload = function() { window.print(); setTimeout(function(){ window.close(); }, 1500); }
                             <\/script>
                         </body></html>
                     `);
             printWin.document.close();
         }
 
-        // ============================================================
-        // PRINT THERMAL - 80mm x 150mm (tidak diubah)
-        // ============================================================
         function printThermal() {
             if (!detailCurrentEmployee) return;
             const emp = detailCurrentEmployee;
@@ -3334,90 +3327,70 @@
             const daysInMonth = new Date(detailYear, detailMonth + 1, 0).getDate();
             const firstDay = new Date(detailYear, detailMonth, 1).getDay();
 
-            // Build mini calendar grid for thermal (compact)
             let calHtml = '';
             const dayNamesThermal = ['M', 'S', 'S', 'R', 'K', 'J', 'S'];
-            for (let i = 0; i < 7; i++) {
-                calHtml += `<div class="day-name">${dayNamesThermal[i]}</div>`;
-            }
-            for (let i = 0; i < firstDay; i++) {
-                calHtml += `<div class="day-cell other-month"></div>`;
-            }
+            for (let i = 0; i < 7; i++) calHtml += `<div class="day-name">${dayNamesThermal[i]}</div>`;
+            for (let i = 0; i < firstDay; i++) calHtml += `<div class="day-cell other-month"></div>`;
             for (let d = 1; d <= daysInMonth; d++) {
                 const dateStr = new Date(detailYear, detailMonth, d).toISOString().slice(0, 10);
                 const status = att[dateStr] || 'belum';
                 const info = statusLabels[status] || statusLabels['belum'];
-                const cls = info.cls;
-                const label = info.label;
                 calHtml += `
-                            <div class="day-cell ${cls}">
+                            <div class="day-cell ${info.cls}">
                                 <div class="date-num">${d}</div>
-                                <div class="status-label">${label}</div>
+                                <div class="status-label">${info.label}</div>
                             </div>
                         `;
             }
 
             const printWin = window.open('', '_blank', 'width=300,height=400');
             printWin.document.write(`
-                        <html><head>
-                            <title>Thermal - ${emp.name}</title>
-                            <style>
-                                * { margin: 0; padding: 0; box-sizing: border-box; }
-                                body {
-                                    font-family: 'Courier New', monospace;
-                                    padding: 4px 6px;
-                                    width: 80mm;
-                                    margin: 0 auto;
-                                    background: #fff;
-                                    color: #000;
-                                    font-size: 6.5px;
-                                    font-weight: 600;
-                                    line-height: 1.3;
-                                }
-                                .center { text-align: center; }
-                                .divider { border-top: 1px dashed #999; margin: 2px 0; }
-                                .row { display: flex; justify-content: space-between; padding: 0px 0; font-size: 6px; }
-                                .row .lbl { color: #666; }
-                                .row .val { font-weight: 700; }
-                                .title { font-size: 9px; font-weight: 700; letter-spacing: 0.5px; }
-                                .sub-title { font-size: 5.5px; color: #666; font-weight: 600; }
-                                .name { font-size: 8px; font-weight: 700; }
-                                .dept-id { font-size: 5.5px; color: #666; font-weight: 600; }
-                                .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin: 2px 0; }
-                                .stats-grid .item { text-align: center; background: #f5f5f5; padding: 2px 1px; border-radius: 3px; border: 1px solid #eee; }
-                                .stats-grid .item .num { font-size: 10px; font-weight: 800; }
-                                .stats-grid .item .lbl { font-size: 4px; text-transform: uppercase; color: #666; font-weight: 700; }
-                                .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; margin: 2px 0; }
-                                .cal-grid .day-name { text-align: center; font-size: 3.5px; font-weight: 700; color: #666; padding: 1px 0; }
-                                .cal-grid .day-cell { text-align: center; padding: 1px 0; border-radius: 2px; border: 1px solid #ddd; font-size: 3.5px; font-weight: 600; background: #fafafa; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 12px; }
-                                .cal-grid .day-cell .date-num { font-size: 5px; font-weight: 700; }
-                                .cal-grid .day-cell .status-label { font-size: 3px; font-weight: 700; padding: 0 2px; border-radius: 3px; }
-                                .cal-grid .day-cell.hadir { background: #d4edda; border-color: #1a8a5a; }
-                                .cal-grid .day-cell.hadir .status-label { background: #1a8a5a; color: #fff; }
-                                .cal-grid .day-cell.izin { background: #fff3cd; border-color: #b8860b; }
-                                .cal-grid .day-cell.izin .status-label { background: #b8860b; color: #fff; }
-                                .cal-grid .day-cell.tidak { background: #f8d7da; border-color: #c0392b; }
-                                .cal-grid .day-cell.tidak .status-label { background: #c0392b; color: #fff; }
-                                .cal-grid .day-cell.libur { background: #d6d8e8; border-color: #6b7088; }
-                                .cal-grid .day-cell.libur .status-label { background: #6b7088; color: #fff; }
-                                .cal-grid .day-cell.belum { background: #eaeaea; border-color: #ccc; opacity: 0.7; }
-                                .cal-grid .day-cell.belum .status-label { background: #aaa; color: #fff; }
-                                .cal-grid .day-cell.belum .date-num { color: #888; }
-                                .cal-grid .day-cell.other-month { opacity: 0.1; background: #f5f5f5; border-color: #eee; }
-                                .footer { text-align: center; font-size: 4px; color: #999; font-weight: 500; margin-top: 3px; border-top: 1px dashed #ddd; padding-top: 3px; }
-                                .legend { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 3px; border-top: 1px solid #eee; padding-top: 3px; }
-                                .legend .item { display: flex; align-items: center; gap: 2px; font-size: 4px; color: #666; font-weight: 600; }
-                                .legend .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; border: 1px solid #ddd; }
-                                .legend .dot.h { background: #1a8a5a; }
-                                .legend .dot.i { background: #b8860b; }
-                                .legend .dot.t { background: #c0392b; }
-                                .legend .dot.l { background: #6b7088; }
-                                .legend .dot.b { background: #aaa; }
-                                .modal-actions { display: none; }
-                                .modal-close { display: none; }
-                                .btn-print-only { display: none; }
-                                @media print { body { padding: 2px 3px; } }
-                            </style>
+                        <html><head><title>Thermal - ${emp.name}</title>
+                        <style>
+                            * { margin: 0; padding: 0; box-sizing: border-box; }
+                            body { font-family: 'Courier New', monospace; padding: 4px 6px; width: 80mm; margin: 0 auto; background: #fff; color: #000; font-size: 6.5px; font-weight: 600; line-height: 1.3; }
+                            .center { text-align: center; }
+                            .divider { border-top: 1px dashed #999; margin: 2px 0; }
+                            .row { display: flex; justify-content: space-between; padding: 0; font-size: 6px; }
+                            .row .lbl { color: #666; }
+                            .row .val { font-weight: 700; }
+                            .title { font-size: 9px; font-weight: 700; letter-spacing: 0.5px; }
+                            .sub-title { font-size: 5.5px; color: #666; font-weight: 600; }
+                            .name { font-size: 8px; font-weight: 700; }
+                            .dept-id { font-size: 5.5px; color: #666; font-weight: 600; }
+                            .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin: 2px 0; }
+                            .stats-grid .item { text-align: center; background: #f5f5f5; padding: 2px 1px; border-radius: 3px; border: 1px solid #eee; }
+                            .stats-grid .item .num { font-size: 10px; font-weight: 800; }
+                            .stats-grid .item .lbl { font-size: 4px; text-transform: uppercase; color: #666; font-weight: 700; }
+                            .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; margin: 2px 0; }
+                            .cal-grid .day-name { text-align: center; font-size: 3.5px; font-weight: 700; color: #666; padding: 1px 0; }
+                            .cal-grid .day-cell { text-align: center; padding: 1px 0; border-radius: 2px; border: 1px solid #ddd; font-size: 3.5px; font-weight: 600; background: #fafafa; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 12px; }
+                            .cal-grid .day-cell .date-num { font-size: 5px; font-weight: 700; }
+                            .cal-grid .day-cell .status-label { font-size: 3px; font-weight: 700; padding: 0 2px; border-radius: 3px; }
+                            .cal-grid .day-cell.hadir { background: #d4edda; border-color: #1a8a5a; }
+                            .cal-grid .day-cell.hadir .status-label { background: #1a8a5a; color: #fff; }
+                            .cal-grid .day-cell.izin { background: #fff3cd; border-color: #b8860b; }
+                            .cal-grid .day-cell.izin .status-label { background: #b8860b; color: #fff; }
+                            .cal-grid .day-cell.tidak { background: #f8d7da; border-color: #c0392b; }
+                            .cal-grid .day-cell.tidak .status-label { background: #c0392b; color: #fff; }
+                            .cal-grid .day-cell.libur { background: #d6d8e8; border-color: #6b7088; }
+                            .cal-grid .day-cell.libur .status-label { background: #6b7088; color: #fff; }
+                            .cal-grid .day-cell.belum { background: #eaeaea; border-color: #ccc; opacity: 0.7; }
+                            .cal-grid .day-cell.belum .status-label { background: #aaa; color: #fff; }
+                            .cal-grid .day-cell.belum .date-num { color: #888; }
+                            .cal-grid .day-cell.other-month { opacity: 0.1; background: #f5f5f5; border-color: #eee; }
+                            .footer { text-align: center; font-size: 4px; color: #999; font-weight: 500; margin-top: 3px; border-top: 1px dashed #ddd; padding-top: 3px; }
+                            .legend { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 3px; border-top: 1px solid #eee; padding-top: 3px; }
+                            .legend .item { display: flex; align-items: center; gap: 2px; font-size: 4px; color: #666; font-weight: 600; }
+                            .legend .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; border: 1px solid #ddd; }
+                            .legend .dot.h { background: #1a8a5a; }
+                            .legend .dot.i { background: #b8860b; }
+                            .legend .dot.t { background: #c0392b; }
+                            .legend .dot.l { background: #6b7088; }
+                            .legend .dot.b { background: #aaa; }
+                            .modal-actions, .modal-close, .btn-print-only { display: none; }
+                            @media print { body { padding: 2px 3px; } }
+                        </style>
                         </head><body>
                             <div class="center">
                                 <div class="title">${companyName}</div>
@@ -3428,25 +3401,17 @@
                                 <div class="sub-title">${monthNames[detailMonth]} ${detailYear}</div>
                                 <div class="divider"></div>
                             </div>
-
                             <div class="row"><span class="lbl">Telepon</span><span class="val">${emp.phone || '-'}</span></div>
                             ${emp.deduction ? `<div class="row"><span class="lbl">Potongan</span><span class="val">Rp ${formatNumber(emp.deduction)}${emp.deductionNote ? ' ('+emp.deductionNote+')' : ''}</span></div>` : ''}
-
                             <div class="divider"></div>
-
                             <div class="stats-grid">
                                 <div class="item"><div class="num" style="color:#1a8a5a;">${hadir}</div><div class="lbl">Hadir</div></div>
                                 <div class="item"><div class="num" style="color:#b8860b;">${izin}</div><div class="lbl">Izin</div></div>
                                 <div class="item"><div class="num" style="color:#c0392b;">${tidak}</div><div class="lbl">Tidak</div></div>
                                 <div class="item"><div class="num" style="color:#1a2a6c;">${pct}%</div><div class="lbl">Kehadiran</div></div>
                             </div>
-
                             <div class="divider"></div>
-
-                            <div class="cal-grid">
-                                ${calHtml}
-                            </div>
-
+                            <div class="cal-grid">${calHtml}</div>
                             <div class="legend">
                                 <span class="item"><span class="dot h"></span> H</span>
                                 <span class="item"><span class="dot i"></span> I</span>
@@ -3454,15 +3419,9 @@
                                 <span class="item"><span class="dot l"></span> L</span>
                                 <span class="item"><span class="dot b"></span> B</span>
                             </div>
-
-                            <div class="footer">
-                                Dicetak: ${new Date().toLocaleString('id-ID')}
-                            </div>
+                            <div class="footer">Dicetak: ${new Date().toLocaleString('id-ID')}</div>
                             <script>
-                                window.onload = function() {
-                                    window.print();
-                                    setTimeout(function(){ window.close(); }, 1500);
-                                }
+                                window.onload = function() { window.print(); setTimeout(function(){ window.close(); }, 1500); }
                             <\/script>
                         </body></html>
                     `);
@@ -3470,7 +3429,7 @@
         }
 
         // ============================================================
-        // MODAL TANGGAL (tidak diubah)
+        // MODAL TANGGAL
         // ============================================================
         function openDateModal(userId, dateStr) {
             const emp = employees.find(e => e.id === userId);
@@ -3524,7 +3483,7 @@
         }
 
         // ============================================================
-        // CRUD (tidak diubah)
+        // CRUD
         // ============================================================
         function openAddModal() {
             document.getElementById('modalTitle').textContent = 'Tambah Karyawan';
@@ -3607,7 +3566,6 @@
                 }
                 employees.push({ id: userId, name, department: dept, phone, address, joinDate, salary, deduction,
                     deductionNote });
-                // TIDAK ADA PRE-POPULASI — semua hari default 'belum' (gray)
                 attendance[userId] = {};
                 if (userId >= nextId) nextId = userId + 1;
             }
@@ -3634,7 +3592,101 @@
         }
 
         // ============================================================
-        // DASHBOARD (tidak diubah)
+        // IMPORT / RESTORE DATA - DIPERBAIKI (membaca sheet Absensi)
+        // ============================================================
+        function restoreData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let data;
+                    if (file.name.endsWith('.json')) {
+                        data = JSON.parse(e.target.result);
+                    } else {
+                        const workbook = XLSX.read(e.target.result, { type: 'array' });
+
+                        // --- 1. Baca data karyawan dari sheet "Semua Karyawan" ---
+                        const sheetKaryawan = workbook.Sheets['Semua Karyawan'];
+                        if (!sheetKaryawan) {
+                            alert('Sheet "Semua Karyawan" tidak ditemukan!');
+                            return;
+                        }
+                        const jsonKaryawan = XLSX.utils.sheet_to_json(sheetKaryawan);
+                        const importedEmployees = jsonKaryawan.map(row => ({
+                            id: row['ID'] || 0,
+                            name: row['Nama'] || '',
+                            department: row['Departemen'] || '',
+                            phone: row['Telepon'] || '',
+                            address: row['Alamat'] || '',
+                            joinDate: row['Tanggal Bergabung'] || '',
+                            salary: row['Gaji Pokok'] || 0,
+                            deduction: row['Potongan'] || 0,
+                            deductionNote: row['Keterangan Potongan'] || '-'
+                        }));
+
+                        if (importedEmployees.length === 0) {
+                            alert('Tidak ada data karyawan di file!');
+                            return;
+                        }
+
+                        // --- 2. Baca data absensi dari sheet "Absensi" ---
+                        const sheetAbsensi = workbook.Sheets['Absensi'];
+                        let importedAttendance = {};
+                        if (sheetAbsensi) {
+                            const jsonAbsensi = XLSX.utils.sheet_to_json(sheetAbsensi);
+                            const statusMap = { 'H': 'hadir', 'I': 'izin', 'T': 'tidak', 'L': 'libur', 'B': 'belum' };
+
+                            jsonAbsensi.forEach(row => {
+                                const id = row['ID'];
+                                if (!id) return;
+                                if (!importedAttendance[id]) importedAttendance[id] = {};
+
+                                // Loop dari Hari 1 sampai Hari 31
+                                for (let d = 1; d <= 31; d++) {
+                                    const key = `Hari ${d}`;
+                                    if (row[key] !== undefined && row[key] !== null && row[key] !== '') {
+                                        const statusChar = String(row[key]).trim().toUpperCase();
+                                        const status = statusMap[statusChar] || 'belum';
+                                        // Format tanggal: 2026-07-01, 2026-07-02, dst
+                                        const dateStr = `2026-07-${String(d).padStart(2, '0')}`;
+                                        importedAttendance[id][dateStr] = status;
+                                    }
+                                }
+                            });
+                        }
+
+                        // --- 3. Terapkan data ke aplikasi ---
+                        employees = importedEmployees;
+                        attendance = importedAttendance;
+
+                        // Pastikan setiap karyawan punya object attendance
+                        employees.forEach(emp => {
+                            if (!attendance[emp.id]) attendance[emp.id] = {};
+                        });
+
+                        populateDepartmentFilter();
+                        populateDeptFilterEmployee();
+                        renderEmployees();
+                        updateDashboard();
+                        saveToStorage();
+                        showToast('✅ Restore data berhasil! ' + employees.length + ' karyawan dan data absensi dimuat.');
+                    }
+                } catch (err) {
+                    alert('Error membaca file: ' + err.message);
+                }
+            };
+            if (file.name.endsWith('.json')) {
+                reader.readAsText(file);
+            } else {
+                reader.readAsArrayBuffer(file);
+            }
+            event.target.value = '';
+        }
+
+        // ============================================================
+        // DASHBOARD
         // ============================================================
         function updateDashboard() {
             const deptFilter = document.getElementById('filterDept').value;
@@ -3881,7 +3933,7 @@
         }
 
         // ============================================================
-        // BACKUP EXCEL (tidak diubah)
+        // BACKUP EXCEL
         // ============================================================
         function backupToExcel() {
             if (employees.length === 0) {
@@ -3953,7 +4005,7 @@
                 const att = attendance[emp.id] || {};
                 const row = { 'ID': emp.id, 'Nama': emp.name };
                 for (let d = 1; d <= 31; d++) {
-                    const dateStr = `2026-07-${String(d).padStart(2,'0')}`;
+                    const dateStr = `2026-07-${String(d).padStart(2, '0')}`;
                     const status = att[dateStr] || 'belum';
                     const labels = { 'hadir': 'H', 'izin': 'I', 'tidak': 'T', 'libur': 'L', 'belum': 'B' };
                     row[`Hari ${d}`] = labels[status] || '-';
@@ -3968,73 +4020,14 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `backup-absensi-${new Date().toISOString().slice(0,10)}.xlsx`;
+            a.download = `backup-absensi-${new Date().toISOString().slice(0, 10)}.xlsx`;
             a.click();
             URL.revokeObjectURL(url);
             showToast('✅ Data berhasil diexport!');
         }
 
         // ============================================================
-        // RESTORE DATA (tidak diubah)
-        // ============================================================
-        function restoreData(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    let data;
-                    if (file.name.endsWith('.json')) {
-                        data = JSON.parse(e.target.result);
-                    } else {
-                        const workbook = XLSX.read(e.target.result, { type: 'array' });
-                        const sheet = workbook.Sheets['Semua Karyawan'];
-                        if (!sheet) { alert('Sheet "Semua Karyawan" tidak ditemukan!'); return; }
-                        const json = XLSX.utils.sheet_to_json(sheet);
-                        data = { employees: json.map(row => ({
-                                id: row['ID'] || 0,
-                                name: row['Nama'] || '',
-                                department: row['Departemen'] || '',
-                                phone: row['Telepon'] || '',
-                                address: row['Alamat'] || '',
-                                joinDate: row['Tanggal Bergabung'] || '',
-                                salary: row['Gaji Pokok'] || 0,
-                                deduction: row['Potongan'] || 0,
-                                deductionNote: row['Keterangan Potongan'] || '-'
-                            })) };
-                    }
-
-                    if (data.employees && data.employees.length > 0) {
-                        employees = data.employees;
-                        attendance = {};
-                        employees.forEach(emp => {
-                            attendance[emp.id] = {};
-                            // TIDAK ADA PRE-POPULASI — semua hari default 'belum'
-                        });
-                        populateDepartmentFilter();
-                        populateDeptFilterEmployee();
-                        renderEmployees();
-                        updateDashboard();
-                        saveToStorage();
-                        showToast('✅ Restore data berhasil! ' + employees.length + ' karyawan dimuat.');
-                    } else {
-                        alert('Format file tidak valid atau tidak ada data!');
-                    }
-                } catch (err) {
-                    alert('Error membaca file: ' + err.message);
-                }
-            };
-            if (file.name.endsWith('.json')) {
-                reader.readAsText(file);
-            } else {
-                reader.readAsArrayBuffer(file);
-            }
-            event.target.value = '';
-        }
-
-        // ============================================================
-        // SETTINGS (tidak diubah)
+        // SETTINGS
         // ============================================================
         function editCompanyName() {
             const current = localStorage.getItem('companyName') || 'PT Maju Jaya';
@@ -4069,7 +4062,7 @@
             const parts = dateStr.split('-');
             if (parts.length === 3) {
                 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-                return `${parts[2]} ${months[parseInt(parts[1])-1]} ${parts[0]}`;
+                return `${parts[2]} ${months[parseInt(parts[1]) - 1]} ${parts[0]}`;
             }
             return dateStr;
         }
