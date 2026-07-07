@@ -1,0 +1,4138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PT Maju Jaya - Rekap Absensi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js">
+    </script>
+    <style>
+        /* ============================================================
+           RESET & VARIABLES
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        ::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+            background: transparent;
+        }
+        * {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        :root {
+            --primary: #1a2a6c;
+            --primary-light: #2d4a8e;
+            --primary-dark: #0d1a4a;
+            --primary-gradient: linear-gradient(135deg, #1a2a6c, #2d4a8e);
+            --accent: #c9a84c;
+            --accent-light: #e8d5a3;
+            --accent-dark: #a8882a;
+            --success: #1a8a5a;
+            --danger: #c0392b;
+            --warning: #b8860b;
+            --bg-body: #f4f6fb;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f0f2f8;
+            --bg-input: #f0f2f8;
+            --bg-nav: #ffffff;
+            --text-primary: #0a0a1a;
+            --text-secondary: #2a2a4a;
+            --text-muted: #5a5a7a;
+            --border: rgba(26, 42, 108, 0.08);
+            --shadow: 0 4px 20px rgba(26, 42, 108, 0.06);
+            --shadow-hover: 0 8px 32px rgba(26, 42, 108, 0.12);
+            --shadow-modal: 0 16px 48px rgba(26, 42, 108, 0.12);
+            --radius: 16px;
+            --radius-sm: 12px;
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --transition: all 0.3s ease;
+            --font-normal: 500;
+            --font-bold: 700;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0a0812;
+            --bg-card: #161420;
+            --bg-card-hover: #1e1c2e;
+            --bg-input: #1a1828;
+            --bg-nav: #161420;
+            --text-primary: #f0ecf8;
+            --text-secondary: #c8c4dc;
+            --text-muted: #9a96b8;
+            --border: rgba(200, 180, 240, 0.10);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.40);
+            --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.50);
+            --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.50);
+            --primary: #4a6aaa;
+            --primary-light: #6a8aca;
+            --primary-dark: #2a4a8a;
+            --primary-gradient: linear-gradient(135deg, #2a4a8a, #4a6aaa);
+        }
+
+        [data-theme="monochrome"] {
+            --bg-body: #f5f5f5;
+            --bg-card: #ffffff;
+            --bg-card-hover: #eeeeee;
+            --bg-input: #eeeeee;
+            --bg-nav: #ffffff;
+            --text-primary: #000000;
+            --text-secondary: #1a1a1a;
+            --text-muted: #444444;
+            --border: rgba(0, 0, 0, 0.10);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.12);
+            --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.12);
+            --primary: #1a1a1a;
+            --primary-light: #333333;
+            --primary-dark: #000000;
+            --primary-gradient: linear-gradient(135deg, #000000, #333333);
+            --accent: #333333;
+            --accent-light: #555555;
+            --accent-dark: #000000;
+            --success: #1a1a1a;
+            --danger: #1a1a1a;
+            --warning: #1a1a1a;
+        }
+
+        [data-theme="monochrome"] .stat-icon.navy {
+            background: #000000;
+        }
+        [data-theme="monochrome"] .stat-icon.green {
+            background: #333333;
+        }
+        [data-theme="monochrome"] .stat-icon.orange {
+            background: #444444;
+        }
+        [data-theme="monochrome"] .stat-icon.red {
+            background: #222222;
+        }
+        [data-theme="monochrome"] .badge-accent {
+            background: #000000;
+        }
+        [data-theme="monochrome"] .nav-tab.active {
+            background: #000000;
+        }
+        [data-theme="monochrome"] .btn-primary {
+            background: #000000;
+        }
+        [data-theme="monochrome"] .btn-accent {
+            background: #333333;
+        }
+        [data-theme="monochrome"] .btn-success {
+            background: #000000;
+        }
+        [data-theme="monochrome"] .btn-danger {
+            background: #222222;
+        }
+        [data-theme="monochrome"] .calendar-grid .day-cell.hadir {
+            background: #d4edda;
+            border-color: #1a8a5a;
+        }
+        [data-theme="monochrome"] .calendar-grid .day-cell.izin {
+            background: #fff3cd;
+            border-color: #b8860b;
+        }
+        [data-theme="monochrome"] .calendar-grid .day-cell.tidak {
+            background: #f8d7da;
+            border-color: #c0392b;
+        }
+        [data-theme="monochrome"] .calendar-grid .day-cell.libur {
+            background: #d6d8e8;
+            border-color: #6b7088;
+        }
+        [data-theme="monochrome"] .calendar-grid .day-cell.belum {
+            background: #eaeaea;
+            border-color: #aaaaaa;
+            color: #888;
+        }
+        [data-theme="monochrome"] .status-hadir {
+            background: #d4edda;
+            color: #1a6e4a;
+        }
+        [data-theme="monochrome"] .status-izin {
+            background: #fff3cd;
+            color: #8a6508;
+        }
+        [data-theme="monochrome"] .status-tidak {
+            background: #f8d7da;
+            color: #8a2a2a;
+        }
+        [data-theme="monochrome"] .status-libur {
+            background: #d6d8e8;
+            color: #3d2d6c;
+        }
+        [data-theme="monochrome"] .status-belum {
+            background: #eaeaea;
+            color: #888;
+        }
+
+        /* ============================================================
+           BASE
+           ============================================================ */
+        body {
+            font-family: var(--font);
+            background: var(--bg-body);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 16px;
+            line-height: 1.6;
+            transition: background 0.4s ease, color 0.4s ease;
+            font-weight: var(--font-normal);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        /* ============================================================
+           HEADER
+           ============================================================ */
+        header {
+            background: var(--bg-nav);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 28px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: var(--shadow);
+            transition: all 0.4s ease;
+            position: relative;
+            z-index: 5;
+        }
+
+        header .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        header .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 800;
+            box-shadow: var(--shadow);
+        }
+
+        header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+        }
+        header h1 span {
+            color: var(--accent);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .header-actions .date {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 5px 16px;
+            background: var(--bg-input);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .header-actions .badge-status {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 4px 14px;
+            background: var(--bg-input);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        /* ============================================================
+           THEME SELECTOR
+           ============================================================ */
+        .theme-selector {
+            position: relative;
+            display: inline-block;
+        }
+
+        .theme-toggle-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-secondary);
+            font-size: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .theme-toggle-btn:hover {
+            background: var(--bg-card);
+            color: var(--primary);
+            transform: scale(1.08);
+        }
+
+        .theme-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 46px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 8px;
+            min-width: 180px;
+            box-shadow: var(--shadow-hover);
+            z-index: 999;
+            animation: dropdownFade 0.25s ease;
+        }
+
+        .theme-dropdown.open {
+            display: block;
+        }
+
+        @keyframes dropdownFade {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .theme-dropdown .theme-opt {
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+            background: transparent;
+            width: 100%;
+            font-family: var(--font);
+        }
+
+        .theme-dropdown .theme-opt:hover {
+            background: var(--bg-input);
+            color: var(--text-primary);
+        }
+
+        .theme-dropdown .theme-opt .dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 2px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .theme-dropdown .theme-opt .check {
+            color: var(--accent);
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            margin-left: auto;
+        }
+
+        .theme-dropdown .theme-opt .check.active {
+            opacity: 1;
+        }
+
+        /* ============================================================
+           BUTTONS
+           ============================================================ */
+        .btn {
+            padding: 8px 22px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font);
+            letter-spacing: 0.2px;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: #fff;
+            box-shadow: 0 2px 12px rgba(26, 42, 108, 0.15);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(26, 42, 108, 0.25);
+        }
+
+        .btn-accent {
+            background: var(--primary-gradient);
+            color: #fff;
+        }
+        .btn-accent:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+        .btn-danger:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border);
+            box-shadow: none;
+            font-weight: 600;
+        }
+        .btn-outline:hover {
+            background: var(--bg-input);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 5px 14px;
+            font-size: 11px;
+            border-radius: 6px;
+        }
+
+        /* ============================================================
+           NAV TABS
+           ============================================================ */
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-nav);
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            border: 1px solid var(--border);
+            transition: all 0.4s ease;
+            position: relative;
+            z-index: 4;
+        }
+
+        .nav-tab {
+            padding: 8px 20px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition);
+            font-family: var(--font);
+        }
+        .nav-tab:hover {
+            background: var(--bg-input);
+            color: var(--text-primary);
+        }
+        .nav-tab.active {
+            background: var(--primary-gradient);
+            color: #fff;
+            box-shadow: 0 2px 12px rgba(26, 42, 108, 0.15);
+        }
+        .nav-tab i {
+            margin-right: 8px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeUp 0.3s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================================
+           STATS
+           ============================================================ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 18px 22px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-3px);
+            background: var(--bg-card-hover);
+        }
+
+        .stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .stat-icon.navy {
+            background: var(--primary-gradient);
+        }
+        .stat-icon.green {
+            background: var(--success);
+        }
+        .stat-icon.orange {
+            background: var(--warning);
+        }
+        .stat-icon.red {
+            background: var(--danger);
+        }
+
+        .stat-info h3 {
+            font-size: 24px;
+            font-weight: 800;
+            line-height: 1.2;
+            color: var(--text-primary);
+        }
+        .stat-info p {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ============================================================
+           CHARTS
+           ============================================================ */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .chart-box {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 16px 20px 12px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .chart-box:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+            background: var(--bg-card-hover);
+        }
+
+        .chart-box h3 {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chart-box h3 i {
+            color: var(--accent);
+        }
+        .chart-box canvas {
+            max-height: 150px;
+            max-width: 100%;
+        }
+
+        /* ============================================================
+           FILTER
+           ============================================================ */
+        .filter-section {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 12px 18px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .filter-left {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .filter-group label {
+            font-size: 9px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .filter-group select {
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            min-width: 110px;
+            font-family: var(--font);
+            transition: all 0.3s ease;
+        }
+        .filter-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 42, 108, 0.06);
+        }
+
+        /* ============================================================
+           TABLE
+           ============================================================ */
+        .table-container {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 16px 20px 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .table-header h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .table-header h3 i {
+            color: var(--accent);
+        }
+
+        .badge-accent {
+            background: var(--primary-gradient);
+            color: #fff;
+            padding: 3px 16px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        table th {
+            background: var(--bg-input);
+            color: var(--text-muted);
+            font-weight: 700;
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        table tbody tr:hover {
+            background: var(--bg-input);
+        }
+        table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ============================================================
+           EMPLOYEE CARDS
+           ============================================================ */
+        .employee-detail-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 14px;
+        }
+
+        .employee-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 18px 20px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--accent);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .employee-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+            background: var(--bg-card-hover);
+        }
+
+        .employee-card .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 4px;
+        }
+
+        .employee-card .card-header h4 {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .employee-card .card-header h4 i {
+            color: var(--accent);
+            font-size: 16px;
+        }
+
+        .employee-card .card-actions {
+            display: flex;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .employee-card .card-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            padding: 4px 6px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+
+        .employee-card .card-actions button:hover {
+            background: var(--bg-input);
+        }
+        .employee-card .card-actions .btn-edit:hover {
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+        .employee-card .card-actions .btn-delete:hover {
+            color: var(--danger);
+            transform: scale(1.1);
+        }
+
+        .employee-card .dept {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .employee-card .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px 10px;
+            margin: 6px 0;
+        }
+
+        .employee-card .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0;
+            font-size: 11px;
+            font-weight: 500;
+            border-bottom: 1px solid var(--border);
+        }
+        .employee-card .detail-item .label {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .employee-card .detail-item .value {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .employee-card .click-hint {
+            text-align: center;
+            margin-top: 4px;
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--text-muted);
+            opacity: 0.4;
+        }
+
+        /* ============================================================
+           MODAL DETAIL - LANDSCAPE DUA KOLOM
+           ============================================================ */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 42, 108, 0.40);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            max-width: 960px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 24px 28px 28px;
+            box-shadow: var(--shadow-modal);
+            border: 1px solid var(--border);
+            position: relative;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            font-size: 14px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        .modal-close:hover {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            transform: rotate(90deg);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding-right: 32px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-header .sub {
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .modal-header .badge-accent {
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        /* LANDSCAPE: DUA KOLOM */
+        .modal-body {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 20px;
+            margin-bottom: 16px;
+        }
+
+        /* KOLOM KIRI - DATA KARYAWAN */
+        .modal-left {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-left .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 16px;
+            padding: 14px 16px;
+            background: var(--bg-input);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+        }
+
+        .modal-left .info-grid .item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-left .info-grid .item .lbl {
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .modal-left .info-grid .item .val {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .modal-left .info-grid .item.full {
+            grid-column: 1 / -1;
+        }
+
+        /* STATISTIK - 4 Card Kecil */
+        .modal-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .modal-stats .stat-item {
+            background: var(--bg-input);
+            border-radius: var(--radius-xs);
+            padding: 8px 6px;
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .modal-stats .stat-item:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+        }
+
+        .modal-stats .stat-item .num {
+            font-size: 18px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .modal-stats .stat-item .lbl {
+            font-size: 8px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .modal-stats .stat-item.hadir .num {
+            color: var(--success);
+        }
+        .modal-stats .stat-item.izin .num {
+            color: var(--warning);
+        }
+        .modal-stats .stat-item.tidak .num {
+            color: var(--danger);
+        }
+        .modal-stats .stat-item.persen .num {
+            color: var(--primary);
+        }
+
+        /* KOLOM KANAN - KALENDER */
+        .modal-right {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-right .calendar-container {
+            flex: 1;
+            background: var(--bg-input);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px 14px;
+            border: 1px solid var(--border);
+            margin-top: 0;
+        }
+
+        .modal-right .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .modal-right .calendar-header h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-right .calendar-header .nav-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 3px 10px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+        }
+        .modal-right .calendar-header .nav-btn:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .modal-right .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+        }
+
+        .modal-right .calendar-grid .day-name {
+            text-align: center;
+            font-size: 8px;
+            font-weight: 800;
+            color: var(--text-muted);
+            padding: 3px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .modal-right .calendar-grid .day-cell {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            font-size: 11px;
+            font-weight: 700;
+            position: relative;
+            min-height: 34px;
+        }
+
+        .modal-right .calendar-grid .day-cell:hover {
+            transform: scale(1.06);
+            z-index: 2;
+            box-shadow: var(--shadow-hover);
+        }
+
+        .modal-right .calendar-grid .day-cell .date-num {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-right .calendar-grid .day-cell .status-label {
+            font-size: 6px;
+            font-weight: 700;
+            margin-top: 1px;
+            padding: 1px 4px;
+            border-radius: 8px;
+            letter-spacing: 0.2px;
+        }
+
+        .modal-right .calendar-grid .day-cell.hadir {
+            background: #d4edda;
+            border-color: #1a8a5a;
+        }
+        .modal-right .calendar-grid .day-cell.hadir .status-label {
+            background: #1a8a5a;
+            color: #fff;
+        }
+        .modal-right .calendar-grid .day-cell.izin {
+            background: #fff3cd;
+            border-color: #b8860b;
+        }
+        .modal-right .calendar-grid .day-cell.izin .status-label {
+            background: #b8860b;
+            color: #fff;
+        }
+        .modal-right .calendar-grid .day-cell.tidak {
+            background: #f8d7da;
+            border-color: #c0392b;
+        }
+        .modal-right .calendar-grid .day-cell.tidak .status-label {
+            background: #c0392b;
+            color: #fff;
+        }
+        .modal-right .calendar-grid .day-cell.libur {
+            background: #d6d8e8;
+            border-color: #6b7088;
+        }
+        .modal-right .calendar-grid .day-cell.libur .status-label {
+            background: #6b7088;
+            color: #fff;
+        }
+        .modal-right .calendar-grid .day-cell.belum {
+            background: #eaeaea;
+            border-color: #cccccc;
+            opacity: 0.7;
+        }
+        .modal-right .calendar-grid .day-cell.belum .status-label {
+            background: #aaaaaa;
+            color: #fff;
+        }
+        .modal-right .calendar-grid .day-cell.belum .date-num {
+            color: #888;
+        }
+
+        [data-theme="dark"] .modal-right .calendar-grid .day-cell.hadir {
+            background: #1a3d2e;
+            border-color: #2d7a5a;
+        }
+        [data-theme="dark"] .modal-right .calendar-grid .day-cell.hadir .status-label {
+            background: #2d7a5a;
+        }
+        [data-theme="dark"] .modal-right .calendar-grid .day-cell.izin {
+            background: #3d2e0a;
+            border-color: #b8860b;
+        }
+        [data-theme="dark"] .modal-right .calendar-grid .day-cell.izin .status-label {
+            background: #b8860b;
+        }
+        [data-theme="dark"] .modal-right .calendar-grid .day-cell.tidak {
+            background: #3d1a1a;
+            border-color: #c0392b;
+        }
+        [data-theme="dark"] .modal-right .calendar-grid .day-cell.tidak .status-label {
+            background: #c0392b;
+        }
+        [data-theme="dark"] .modal-right .calendar-grid .day-cell.libur {
+            background: #2a1a3a;
+            border-color: #6a5088;
+        }
+        [data-theme="dark"] .modal-right .calendar-grid .day-cell.libur .status-label {
+            background: #6a5088;
+        }
+        [data-theme="dark"] .modal-right .calendar-grid .day-cell.belum {
+            background: #2a2a3a;
+            border-color: #444455;
+            opacity: 0.7;
+        }
+        [data-theme="dark"] .modal-right .calendar-grid .day-cell.belum .status-label {
+            background: #555566;
+            color: #ccc;
+        }
+        [data-theme="dark"] .modal-right .calendar-grid .day-cell.belum .date-num {
+            color: #8888aa;
+        }
+
+        [data-theme="monochrome"] .modal-right .calendar-grid .day-cell.hadir {
+            background: #d4edda;
+            border-color: #1a8a5a;
+        }
+        [data-theme="monochrome"] .modal-right .calendar-grid .day-cell.izin {
+            background: #fff3cd;
+            border-color: #b8860b;
+        }
+        [data-theme="monochrome"] .modal-right .calendar-grid .day-cell.tidak {
+            background: #f8d7da;
+            border-color: #c0392b;
+        }
+        [data-theme="monochrome"] .modal-right .calendar-grid .day-cell.libur {
+            background: #d6d8e8;
+            border-color: #6b7088;
+        }
+        [data-theme="monochrome"] .modal-right .calendar-grid .day-cell.belum {
+            background: #eaeaea;
+            border-color: #bbbbbb;
+            opacity: 0.8;
+        }
+        [data-theme="monochrome"] .modal-right .calendar-grid .day-cell.belum .status-label {
+            background: #999999;
+            color: #fff;
+        }
+        [data-theme="monochrome"] .modal-right .calendar-grid .day-cell.belum .date-num {
+            color: #888;
+        }
+
+        .modal-right .calendar-grid .day-cell.other-month {
+            opacity: 0.15;
+        }
+
+        .modal-right .calendar-grid .day-cell.today {
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.15);
+        }
+
+        .modal-right .calendar-grid .day-cell .status-dot {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+        .modal-right .calendar-grid .day-cell.hadir .status-dot {
+            background: #1a8a5a;
+        }
+        .modal-right .calendar-grid .day-cell.izin .status-dot {
+            background: #b8860b;
+        }
+        .modal-right .calendar-grid .day-cell.tidak .status-dot {
+            background: #c0392b;
+        }
+        .modal-right .calendar-grid .day-cell.libur .status-dot {
+            background: #6b7088;
+        }
+        .modal-right .calendar-grid .day-cell.belum .status-dot {
+            background: #aaaaaa;
+        }
+
+        .modal-right .calendar-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            justify-content: center;
+        }
+
+        .modal-right .calendar-legend .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .modal-right .calendar-legend .legend-item .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid var(--border);
+        }
+
+        .modal-right .calendar-legend .legend-item .dot.h {
+            background: #1a8a5a;
+        }
+        .modal-right .calendar-legend .legend-item .dot.i {
+            background: #b8860b;
+        }
+        .modal-right .calendar-legend .legend-item .dot.t {
+            background: #c0392b;
+        }
+        .modal-right .calendar-legend .legend-item .dot.l {
+            background: #6b7088;
+        }
+        .modal-right .calendar-legend .legend-item .dot.b {
+            background: #aaaaaa;
+        }
+
+        /* MODAL ACTIONS */
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-top: 1px solid var(--border);
+            padding-top: 14px;
+            margin-top: 4px;
+        }
+
+        /* ============================================================
+           SEARCH
+           ============================================================ */
+        .detail-search {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .detail-search input {
+            flex: 1;
+            max-width: 280px;
+            padding: 8px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-family: var(--font);
+            transition: all 0.3s ease;
+        }
+        .detail-search input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 42, 108, 0.06);
+            background: var(--bg-card);
+        }
+
+        /* ============================================================
+           EMPTY STATE
+           ============================================================ */
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-muted);
+            grid-column: 1 / -1;
+        }
+
+        .empty-state i {
+            font-size: 56px;
+            color: var(--border);
+            margin-bottom: 14px;
+            display: block;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            font-weight: 500;
+            max-width: 400px;
+            margin: 0 auto;
+            color: var(--text-muted);
+        }
+
+        .empty-state .btn {
+            margin-top: 16px;
+        }
+
+        /* ============================================================
+           MODAL TAMBAH/EDIT KARYAWAN
+           ============================================================ */
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-family: var(--font);
+            transition: all 0.3s ease;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 40px;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 42, 108, 0.06);
+            background: var(--bg-card);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* ============================================================
+           STATUS BADGE & OPTIONS
+           ============================================================ */
+        .status-badge {
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .status-hadir {
+            background: #d4edda;
+            color: #1a6e4a;
+        }
+        .status-izin {
+            background: #fff3cd;
+            color: #8a6508;
+        }
+        .status-tidak {
+            background: #f8d7da;
+            color: #8a2a2a;
+        }
+        .status-libur {
+            background: #d6d8e8;
+            color: #3d2d6c;
+        }
+        .status-belum {
+            background: #eaeaea;
+            color: #888;
+        }
+
+        [data-theme="dark"] .status-hadir {
+            background: #1a3d2e;
+            color: #7dcea0;
+        }
+        [data-theme="dark"] .status-izin {
+            background: #3d2e0a;
+            color: #e8c84a;
+        }
+        [data-theme="dark"] .status-tidak {
+            background: #3d1a1a;
+            color: #e87474;
+        }
+        [data-theme="dark"] .status-libur {
+            background: #2a1a3a;
+            color: #a88ad4;
+        }
+        [data-theme="dark"] .status-belum {
+            background: #2a2a3a;
+            color: #8888aa;
+        }
+
+        [data-theme="monochrome"] .status-hadir {
+            background: #e8e8e8;
+            color: #000000;
+        }
+        [data-theme="monochrome"] .status-izin {
+            background: #dddddd;
+            color: #000000;
+        }
+        [data-theme="monochrome"] .status-tidak {
+            background: #cccccc;
+            color: #000000;
+        }
+        [data-theme="monochrome"] .status-libur {
+            background: #bbbbbb;
+            color: #000000;
+        }
+        [data-theme="monochrome"] .status-belum {
+            background: #eaeaea;
+            color: #888;
+        }
+
+        .status-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+            gap: 8px;
+            margin: 4px 0;
+        }
+
+        .status-opt {
+            padding: 10px 8px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            text-align: center;
+            font-weight: 700;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            font-family: var(--font);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .status-opt:hover {
+            transform: scale(1.02);
+            border-color: var(--primary);
+        }
+
+        .status-opt i {
+            font-size: 18px;
+            margin-bottom: 2px;
+        }
+
+        .status-opt.active-hadir {
+            border-color: #1a8a5a;
+            background: #d4edda;
+            color: #1a6e4a;
+            box-shadow: 0 0 0 3px rgba(26, 138, 90, 0.20);
+        }
+        .status-opt.active-izin {
+            border-color: #b8860b;
+            background: #fff3cd;
+            color: #8a6508;
+            box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.20);
+        }
+        .status-opt.active-tidak {
+            border-color: #c0392b;
+            background: #f8d7da;
+            color: #8a2a2a;
+            box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.20);
+        }
+        .status-opt.active-libur {
+            border-color: #6b7088;
+            background: #d6d8e8;
+            color: #3d2d6c;
+            box-shadow: 0 0 0 3px rgba(107, 112, 136, 0.20);
+        }
+        .status-opt.active-belum {
+            border-color: #aaaaaa;
+            background: #eaeaea;
+            color: #888;
+            box-shadow: 0 0 0 3px rgba(170, 170, 170, 0.20);
+        }
+
+        [data-theme="dark"] .status-opt.active-hadir {
+            background: #1a3d2e;
+            border-color: #2d7a5a;
+            color: #7dcea0;
+        }
+        [data-theme="dark"] .status-opt.active-izin {
+            background: #3d2e0a;
+            border-color: #b8860b;
+            color: #e8c84a;
+        }
+        [data-theme="dark"] .status-opt.active-tidak {
+            background: #3d1a1a;
+            border-color: #c0392b;
+            color: #e87474;
+        }
+        [data-theme="dark"] .status-opt.active-libur {
+            background: #2a1a3a;
+            border-color: #6a5088;
+            color: #a88ad4;
+        }
+        [data-theme="dark"] .status-opt.active-belum {
+            background: #2a2a3a;
+            border-color: #555566;
+            color: #8888aa;
+        }
+
+        [data-theme="monochrome"] .status-opt.active-hadir {
+            border-color: #1a1a1a;
+            background: #e8e8e8;
+            color: #000000;
+        }
+        [data-theme="monochrome"] .status-opt.active-izin {
+            border-color: #333333;
+            background: #dddddd;
+            color: #000000;
+        }
+        [data-theme="monochrome"] .status-opt.active-tidak {
+            border-color: #000000;
+            background: #cccccc;
+            color: #000000;
+        }
+        [data-theme="monochrome"] .status-opt.active-libur {
+            border-color: #555555;
+            background: #bbbbbb;
+            color: #000000;
+        }
+        [data-theme="monochrome"] .status-opt.active-belum {
+            border-color: #999999;
+            background: #eaeaea;
+            color: #888;
+        }
+
+        /* ============================================================
+           TOAST
+           ============================================================ */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text-primary);
+            color: var(--bg-body);
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 13px;
+            box-shadow: var(--shadow-hover);
+            z-index: 2000;
+            opacity: 0;
+            transition: all 0.5s ease;
+            pointer-events: none;
+            max-width: 90%;
+            text-align: center;
+            border: 1px solid var(--border);
+            font-family: var(--font);
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 820px) {
+            .modal-body {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .modal-left .info-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .modal-stats {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .modal {
+                max-width: 100%;
+                padding: 16px 18px;
+            }
+
+            .status-options {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            header {
+                padding: 12px 16px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            header .logo h1 {
+                font-size: 16px;
+            }
+            .header-actions {
+                justify-content: space-between;
+            }
+
+            .nav-tab {
+                padding: 6px 14px;
+                font-size: 11px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-left {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-group select {
+                width: 100%;
+                min-width: unset;
+            }
+
+            .employee-detail-container {
+                grid-template-columns: 1fr;
+            }
+
+            .modal {
+                padding: 14px 16px;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .employee-card .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-left .info-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .modal-stats {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+            }
+
+            .modal-right .calendar-grid .day-cell {
+                min-height: 30px;
+                font-size: 10px;
+            }
+            .modal-right .calendar-grid .day-cell .date-num {
+                font-size: 10px;
+            }
+            .modal-right .calendar-grid .day-cell .status-label {
+                font-size: 5px;
+            }
+
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            .chart-box canvas {
+                max-height: 130px;
+            }
+
+            .status-options {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .stat-card {
+                padding: 12px 14px;
+            }
+            .stat-info h3 {
+                font-size: 18px;
+            }
+
+            .modal-left .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .modal-right .calendar-grid .day-cell {
+                min-height: 24px;
+                font-size: 8px;
+            }
+            .modal-right .calendar-grid .day-cell .date-num {
+                font-size: 8px;
+            }
+            .modal-right .calendar-grid .day-cell .status-label {
+                display: none;
+            }
+            .modal-right .calendar-grid .day-cell .status-dot {
+                width: 5px;
+                height: 5px;
+                top: 2px;
+                right: 2px;
+            }
+
+            .modal {
+                padding: 12px;
+            }
+            .detail-search input {
+                max-width: 100%;
+            }
+            .theme-dropdown {
+                right: -20px;
+                min-width: 150px;
+            }
+            .modal-right .calendar-legend {
+                gap: 6px;
+            }
+            .modal-right .calendar-legend .legend-item {
+                font-size: 7px;
+            }
+
+            .status-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* ============================================================
+           PRINT
+           ============================================================ */
+        @media print {
+            body {
+                background: #fff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .container {
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+
+            header .header-actions .btn,
+            header .header-actions .badge-status,
+            header .header-actions .theme-selector,
+            header .header-actions .theme-toggle-btn,
+            .nav-tabs,
+            .filter-section,
+            .btn:not(.btn-print-only),
+            .modal-close,
+            .modal-actions .btn:not(.btn-print-only),
+            .click-hint,
+            .card-actions,
+            .detail-search .btn,
+            .detail-search input,
+            .btn-primary,
+            .btn-accent,
+            .btn-success,
+            .btn-danger,
+            .btn-outline,
+            #settingsTab {
+                display: none !important;
+            }
+
+            header {
+                background: #f5f5f5 !important;
+                border-bottom: 3px solid #1a2a6c !important;
+                border-radius: 0 !important;
+                padding: 10px 16px !important;
+                box-shadow: none !important;
+            }
+            header h1 {
+                color: #1a1e30 !important;
+                font-size: 16px !important;
+            }
+            header h1 span {
+                color: #1a2a6c !important;
+            }
+            header .logo-icon {
+                background: #1a2a6c !important;
+            }
+            .header-actions .date {
+                color: #666 !important;
+                background: #eee !important;
+                border: 1px solid #ddd !important;
+                display: block !important;
+            }
+
+            .employee-card {
+                break-inside: avoid !important;
+                border: 1px solid #dce0e8 !important;
+                cursor: default !important;
+                box-shadow: none !important;
+                page-break-inside: avoid !important;
+                background: #fff !important;
+                padding: 10px 12px !important;
+                margin-bottom: 4px !important;
+                border-left: 3px solid #1a2a6c !important;
+                display: block !important;
+                width: 100% !important;
+                transform: none !important;
+            }
+            .employee-card:hover {
+                transform: none !important;
+                box-shadow: none !important;
+            }
+
+            .stat-card {
+                break-inside: avoid !important;
+                background: #f5f5f5 !important;
+                border: 1px solid #ddd !important;
+                padding: 6px 10px !important;
+                transform: none !important;
+            }
+            .stat-card:hover {
+                transform: none !important;
+            }
+
+            .btn-print-only {
+                display: inline-flex !important;
+            }
+
+            .modal-overlay {
+                position: static !important;
+                background: none !important;
+                backdrop-filter: none !important;
+                display: block !important;
+                z-index: auto !important;
+                padding: 0 !important;
+            }
+            .modal {
+                max-width: 100% !important;
+                width: 100% !important;
+                max-height: none !important;
+                padding: 8px 10px !important;
+                box-shadow: none !important;
+                border: none !important;
+                animation: none !important;
+                border-radius: 0 !important;
+                background: #fff !important;
+            }
+
+            .modal-body {
+                grid-template-columns: 1fr 1.6fr !important;
+                gap: 12px !important;
+            }
+
+            .modal-left .info-grid {
+                padding: 8px 10px !important;
+            }
+
+            .modal-left .info-grid .item .val {
+                font-size: 11px !important;
+            }
+
+            .modal-stats .stat-item .num {
+                font-size: 14px !important;
+            }
+
+            .modal-right .calendar-grid .day-cell {
+                border: 1px solid #ddd !important;
+                background: #f9f9f9 !important;
+                min-height: 18px !important;
+            }
+            .modal-right .calendar-grid .day-cell.other-month {
+                opacity: 0.15 !important;
+            }
+            .modal-right .calendar-grid .day-cell.belum {
+                background: #eaeaea !important;
+                border-color: #ccc !important;
+            }
+
+            .badge-accent {
+                background: #1a2a6c !important;
+                color: #fff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .status-badge,
+            .status-hadir,
+            .status-izin,
+            .status-tidak,
+            .status-libur,
+            .status-belum {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .calendar-grid .day-cell.hadir,
+            .calendar-grid .day-cell.izin,
+            .calendar-grid .day-cell.tidak,
+            .calendar-grid .day-cell.libur,
+            .calendar-grid .day-cell.belum {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .stat-icon {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .employee-card .detail-item {
+                border-bottom-color: #eee !important;
+            }
+            .modal .sub {
+                color: #6b7088 !important;
+            }
+            .modal h2 {
+                color: #1a1e30 !important;
+            }
+
+            .employee-detail-container {
+                display: block !important;
+            }
+            .employee-card {
+                margin-bottom: 4px !important;
+            }
+            .modal-close {
+                display: none !important;
+            }
+
+            .stats-grid {
+                display: grid !important;
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 4px !important;
+            }
+            .stat-info h3 {
+                font-size: 13px !important;
+            }
+            .stat-info p {
+                font-size: 7px !important;
+            }
+
+            .table-container {
+                padding: 4px 6px !important;
+            }
+            table {
+                font-size: 9px !important;
+            }
+            table th {
+                padding: 2px 4px !important;
+                font-size: 6px !important;
+            }
+            table td {
+                padding: 2px 4px !important;
+            }
+
+            #detailTab .filter-section {
+                display: none !important;
+            }
+            #detailTab .detail-search {
+                display: none !important;
+            }
+
+            .chart-box {
+                display: none !important;
+            }
+        }
+
+        .btn-print-only {
+            display: none;
+        }
+
+        /* ============================================================
+           THERMAL PRINT 80mm x 150mm
+           ============================================================ */
+        @media print and (max-width: 80mm) {
+            body {
+                padding: 0 !important;
+                margin: 0 !important;
+                font-size: 7px !important;
+                background: #fff !important;
+                color: #000 !important;
+            }
+            .modal {
+                padding: 2px 3px !important;
+                border: none !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                background: #fff !important;
+                max-width: 80mm !important;
+            }
+            .modal-body {
+                grid-template-columns: 1fr !important;
+                gap: 4px !important;
+            }
+            .modal-header {
+                padding-right: 0 !important;
+                margin-bottom: 4px !important;
+            }
+            .modal-header h2 {
+                font-size: 10px !important;
+                font-weight: 800 !important;
+            }
+            .modal-header .sub {
+                font-size: 6px !important;
+            }
+            .modal-header .badge-accent {
+                display: none !important;
+            }
+            .modal-actions {
+                display: none !important;
+            }
+            .modal-close {
+                display: none !important;
+            }
+
+            .modal-left .info-grid {
+                padding: 4px 6px !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 2px 8px !important;
+                background: #f8f8f8 !important;
+                border: 1px solid #ddd !important;
+            }
+            .modal-left .info-grid .item .lbl {
+                font-size: 5px !important;
+                letter-spacing: 0.2px !important;
+            }
+            .modal-left .info-grid .item .val {
+                font-size: 7px !important;
+                font-weight: 700 !important;
+            }
+
+            .modal-stats {
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 2px !important;
+            }
+            .modal-stats .stat-item {
+                padding: 2px 2px !important;
+                background: #f8f8f8 !important;
+                border: 1px solid #ddd !important;
+                border-radius: 3px !important;
+            }
+            .modal-stats .stat-item .num {
+                font-size: 10px !important;
+                font-weight: 800 !important;
+            }
+            .modal-stats .stat-item .lbl {
+                font-size: 4px !important;
+                letter-spacing: 0.2px !important;
+            }
+
+            .modal-right .calendar-container {
+                padding: 4px 4px !important;
+                background: #f8f8f8 !important;
+                border: 1px solid #ddd !important;
+                border-radius: 3px !important;
+            }
+            .modal-right .calendar-header h3 {
+                font-size: 7px !important;
+                font-weight: 700 !important;
+            }
+            .modal-right .calendar-header .nav-btn {
+                display: none !important;
+            }
+            .modal-right .calendar-grid {
+                gap: 1px !important;
+            }
+            .modal-right .calendar-grid .day-name {
+                font-size: 4px !important;
+                padding: 1px 0 !important;
+            }
+            .modal-right .calendar-grid .day-cell {
+                min-height: 12px !important;
+                font-size: 4px !important;
+                border-radius: 2px !important;
+                border: 1px solid #ddd !important;
+                background: #fafafa !important;
+            }
+            .modal-right .calendar-grid .day-cell .date-num {
+                font-size: 5px !important;
+                font-weight: 700 !important;
+            }
+            .modal-right .calendar-grid .day-cell .status-label {
+                font-size: 3px !important;
+                padding: 0 2px !important;
+                border-radius: 4px !important;
+                display: inline-block !important;
+            }
+            .modal-right .calendar-grid .day-cell .status-dot {
+                display: none !important;
+            }
+            .modal-right .calendar-grid .day-cell.other-month {
+                opacity: 0.1 !important;
+            }
+            .modal-right .calendar-legend {
+                display: none !important;
+            }
+
+            /* status thermal */
+            .modal-right .calendar-grid .day-cell.hadir {
+                background: #d4edda !important;
+                border-color: #1a8a5a !important;
+            }
+            .modal-right .calendar-grid .day-cell.izin {
+                background: #fff3cd !important;
+                border-color: #b8860b !important;
+            }
+            .modal-right .calendar-grid .day-cell.tidak {
+                background: #f8d7da !important;
+                border-color: #c0392b !important;
+            }
+            .modal-right .calendar-grid .day-cell.libur {
+                background: #d6d8e8 !important;
+                border-color: #6b7088 !important;
+            }
+            .modal-right .calendar-grid .day-cell.belum {
+                background: #eaeaea !important;
+                border-color: #cccccc !important;
+                opacity: 0.7 !important;
+            }
+            .modal-right .calendar-grid .day-cell.belum .date-num {
+                color: #888 !important;
+            }
+
+            .modal-right .calendar-grid .day-cell.hadir .status-label {
+                background: #1a8a5a !important;
+                color: #fff !important;
+            }
+            .modal-right .calendar-grid .day-cell.izin .status-label {
+                background: #b8860b !important;
+                color: #fff !important;
+            }
+            .modal-right .calendar-grid .day-cell.tidak .status-label {
+                background: #c0392b !important;
+                color: #fff !important;
+            }
+            .modal-right .calendar-grid .day-cell.libur .status-label {
+                background: #6b7088 !important;
+                color: #fff !important;
+            }
+            .modal-right .calendar-grid .day-cell.belum .status-label {
+                background: #aaaaaa !important;
+                color: #fff !important;
+            }
+
+            .modal-right .calendar-grid .day-cell.today {
+                border: 1.5px solid #1a2a6c !important;
+                box-shadow: none !important;
+            }
+
+            .btn-print-only {
+                display: none !important;
+            }
+            .modal-actions .btn-print-only {
+                display: none !important;
+            }
+        }
+
+        /* print thermal preview simulation */
+        @media screen and (max-width: 400px) {
+            .modal-right .calendar-grid .day-cell {
+                min-height: 28px;
+                font-size: 8px;
+            }
+            .modal-right .calendar-grid .day-cell .date-num {
+                font-size: 8px;
+            }
+            .modal-right .calendar-grid .day-cell .status-label {
+                font-size: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- ===== HEADER ===== -->
+        <header>
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-users"></i></div>
+                <h1 id="appTitle">PT Maju Jaya - <span>Rekap Absensi</span></h1>
+            </div>
+            <div class="header-actions">
+                <span class="date" id="currentDate"></span>
+                <span class="badge-status" id="dataStatus"><i class="fas fa-circle" style="color:#1a8a5a;font-size:8px;"></i> <span id="employeeCount">0</span> karyawan</span>
+                <div class="theme-selector">
+                    <button class="theme-toggle-btn" onclick="toggleThemeDropdown()" aria-label="Tema">
+                        <i class="fas fa-palette" id="themeIcon"></i>
+                    </button>
+                    <div class="theme-dropdown" id="themeDropdown">
+                        <button class="theme-opt" onclick="setTheme('light')" data-theme="light">
+                            <span class="dot" style="background:#1a2a6c;"></span>
+                            <span class="label">Light (Profesional)</span>
+                            <span class="check">✓</span>
+                        </button>
+                        <button class="theme-opt" onclick="setTheme('dark')" data-theme="dark">
+                            <span class="dot" style="background:#0c1220;"></span>
+                            <span class="label">Dark</span>
+                            <span class="check">✓</span>
+                        </button>
+                        <button class="theme-opt" onclick="setTheme('monochrome')" data-theme="monochrome">
+                            <span class="dot" style="background:#1a1a1a;"></span>
+                            <span class="label">Hitam-Putih</span>
+                            <span class="check">✓</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===== NAV TABS ===== -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="dashboard"><i class="fas fa-chart-pie"></i> Dashboard</button>
+            <button class="nav-tab" data-tab="detail"><i class="fas fa-user"></i> Data Karyawan</button>
+            <button class="nav-tab" data-tab="settings"><i class="fas fa-cog"></i> Pengaturan</button>
+        </nav>
+
+        <!-- =============================================================
+        TAB 1: DASHBOARD
+        ============================================================= -->
+        <section id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon navy"><i class="fas fa-users"></i></div>
+                    <div class="stat-info"><h3 id="totalKaryawan">0</h3><p>Total Karyawan</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-info"><h3 id="totalHadir">0</h3><p>Total Hadir</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange"><i class="fas fa-clock"></i></div>
+                    <div class="stat-info"><h3 id="totalIzin">0</h3><p>Total Izin</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
+                    <div class="stat-info"><h3 id="totalTidakHadir">0</h3><p>Tidak Hadir</p></div>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+                <div class="chart-box">
+                    <h3><i class="fas fa-chart-doughnut"></i> Distribusi Kehadiran</h3>
+                    <canvas id="attendanceChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h3><i class="fas fa-chart-bar"></i> Jumlah per Departemen</h3>
+                    <canvas id="deptChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h3><i class="fas fa-chart-line"></i> Tren Harian</h3>
+                    <canvas id="trendChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h3><i class="fas fa-chart-pie"></i> Status Kehadiran</h3>
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-left">
+                    <div class="filter-group">
+                        <label>Bulan</label>
+                        <select id="filterMonth" onchange="updateDashboard()">
+                            <option value="2026-07">Juli 2026</option>
+                            <option value="2026-08">Agustus 2026</option>
+                            <option value="2026-09">September 2026</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Departemen</label>
+                        <select id="filterDept" onchange="updateDashboard()">
+                            <option value="all">Semua</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-accent" onclick="exportData()"><i class="fas fa-download"></i> Export Data</button>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3><i class="fas fa-list"></i> Rekap Absensi Bulanan</h3>
+                    <span class="badge-accent" id="summaryCount">0 karyawan</span>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>No</th><th>Nama</th><th>Departemen</th><th>Hadir</th><th>Izin</th><th>Tidak Hadir</th><th>Libur</th><th>% Kehadiran</th></tr>
+                        </thead>
+                        <tbody id="summaryBody">
+                            <tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text-muted);">Belum ada data karyawan. Tambahkan karyawan di tab Data Karyawan.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================
+        TAB 2: DATA KARYAWAN
+        ============================================================= -->
+        <section id="detail" class="tab-content">
+            <div class="filter-section" style="margin-bottom:12px;">
+                <div class="filter-left">
+                    <div class="filter-group">
+                        <label>Filter Departemen</label>
+                        <select id="deptFilterEmployee" onchange="filterEmployeeByDept()">
+                            <option value="all">Semua Departemen</option>
+                        </select>
+                    </div>
+                    <span style="font-size:12px;font-weight:600;color:var(--text-muted);" id="filteredCount"></span>
+                </div>
+                <button class="btn btn-accent" onclick="openAddModal()"><i class="fas fa-plus"></i> Tambah Karyawan</button>
+            </div>
+
+            <div class="detail-search">
+                <input type="text" id="searchKaryawan" placeholder="Cari nama atau departemen..." onkeyup="searchEmployee()">
+                <button class="btn btn-primary" onclick="searchEmployee()"><i class="fas fa-search"></i> Cari</button>
+            </div>
+
+            <div id="employeeDetail" class="employee-detail-container">
+                <div class="empty-state">
+                    <i class="fas fa-users"></i>
+                    <h3>Belum Ada Data Karyawan</h3>
+                    <p>Mulai dengan menambahkan karyawan baru. Klik tombol "Tambah Karyawan" di atas.</p>
+                    <button class="btn btn-accent" onclick="openAddModal()"><i class="fas fa-plus"></i> Tambah Karyawan</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================
+        TAB 3: PENGATURAN
+        ============================================================= -->
+        <section id="settings" class="tab-content">
+            <div class="table-container">
+                <div class="table-header">
+                    <h3><i class="fas fa-cog"></i> Pengaturan</h3>
+                </div>
+                <div style="padding:8px 0;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+                        <div><strong>Nama Perusahaan</strong><br><span style="font-size:12px;color:var(--text-muted);">Ubah nama di header</span></div>
+                        <button class="btn btn-sm btn-outline" onclick="editCompanyName()"><i class="fas fa-pen"></i> Ubah</button>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+                        <div><strong>Export Data ke Excel</strong><br><span style="font-size:12px;color:var(--text-muted);">Download semua data</span></div>
+                        <button class="btn btn-sm btn-primary" onclick="backupToExcel()"><i class="fas fa-file-excel"></i> Export</button>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+                        <div><strong>Import Data dari Excel</strong><br><span style="font-size:12px;color:var(--text-muted);">Upload file .xlsx</span></div>
+                        <div>
+                            <button class="btn btn-sm btn-outline" onclick="document.getElementById('restoreInput').click()"><i class="fas fa-upload"></i> Import</button>
+                            <input type="file" id="restoreInput" accept=".xlsx,.json" style="display:none" onchange="restoreData(event)">
+                        </div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;">
+                        <div><strong>Hapus Semua Data</strong><br><span style="font-size:12px;color:var(--text-muted);">Menghapus semua data</span></div>
+                        <button class="btn btn-sm btn-danger" onclick="clearAllData()"><i class="fas fa-trash"></i> Hapus</button>
+                    </div>
+                </div>
+            </div>
+            <div class="table-container">
+                <div class="table-header">
+                    <h3><i class="fas fa-info-circle"></i> Tentang Aplikasi</h3>
+                </div>
+                <div style="text-align:center;padding:16px 0;">
+                    <div style="width:64px;height:64px;border-radius:50%;background:var(--primary-gradient);display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;font-weight:700;margin:0 auto 8px;box-shadow:var(--shadow);">IA</div>
+                    <div style="font-weight:700;font-size:16px;">Ibrahim A.k</div>
+                    <div style="font-size:12px;font-weight:500;color:var(--text-muted);">Fullstack Developer</div>
+                    <div style="font-size:13px;font-weight:500;color:var(--text-secondary);margin-top:6px;max-width:340px;margin-left:auto;margin-right:auto;">Sistem Rekap Absensi Karyawan — Kelola absensi dengan mudah dan elegan.</div>
+                    <div style="margin-top:8px;font-size:11px;font-weight:500;color:var(--text-muted);"><i class="fas fa-heart" style="color:var(--danger);"></i> Made by Ibrahim A.k • v3.0</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================
+        MODAL TAMBAH/EDIT KARYAWAN
+        ============================================================= -->
+        <div class="modal-overlay" id="employeeModal">
+            <div class="modal">
+                <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+                <h2 id="modalTitle">Tambah Karyawan</h2>
+                <p class="sub" id="modalSub">Lengkapi data diri karyawan</p>
+                <input type="hidden" id="editId" value="">
+
+                <div class="form-group">
+                    <label>Nama Lengkap <span style="color:var(--danger);">*</span></label>
+                    <input type="text" id="formName" placeholder="Masukkan nama lengkap karyawan">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Departemen <span style="color:var(--danger);">*</span></label>
+                        <input type="text" id="formDept" placeholder="Contoh: ADMIN, OFFICE">
+                    </div>
+                    <div class="form-group">
+                        <label>User ID <span style="color:var(--danger);">*</span></label>
+                        <input type="number" id="formId" placeholder="Nomor ID unik">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Telepon</label>
+                        <input type="text" id="formPhone" placeholder="Contoh: 0812-3456-7890">
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal Bergabung</label>
+                        <input type="date" id="formJoinDate">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Alamat</label>
+                    <textarea id="formAddress" placeholder="Masukkan alamat lengkap" rows="2"></textarea>
+                </div>
+
+                <div style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Gaji Pokok</label>
+                            <input type="number" id="formSalary" placeholder="Contoh: 5000000">
+                        </div>
+                        <div class="form-group">
+                            <label>Potongan</label>
+                            <input type="number" id="formDeduction" placeholder="Contoh: 50000">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Keterangan Potongan</label>
+                        <input type="text" id="formDeductionNote" placeholder="Contoh: Terlambat, Izin, Dll">
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn btn-success" onclick="saveEmployee()"><i class="fas fa-save"></i> Simpan</button>
+                    <button class="btn btn-outline" onclick="closeModal()"><i class="fas fa-times"></i> Batal</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =============================================================
+        MODAL DETAIL KARYAWAN - LANDSCAPE DUA KOLOM
+        ============================================================= -->
+        <div class="modal-overlay" id="detailModal">
+            <div class="modal">
+                <button class="modal-close" onclick="closeDetailModal()"><i class="fas fa-times"></i></button>
+
+                <!-- HEADER -->
+                <div class="modal-header">
+                    <div>
+                        <h2 id="detailName">Nama Karyawan</h2>
+                        <span class="sub" id="detailSub"><i class="fas fa-building"></i> Departemen • ID: <span id="detailId">0</span></span>
+                    </div>
+                    <span class="badge-accent" id="detailStatus">Aktif</span>
+                </div>
+
+                <!-- BODY: DUA KOLOM -->
+                <div class="modal-body">
+
+                    <!-- KOLOM KIRI: DATA KARYAWAN -->
+                    <div class="modal-left">
+                        <!-- Info Detail -->
+                        <div class="info-grid">
+                            <div class="item"><span class="lbl">Telepon</span><span class="val" id="detailPhone">-</span></div>
+                            <div class="item"><span class="lbl">Bergabung</span><span class="val" id="detailJoinDate">-</span></div>
+                            <div class="item"><span class="lbl">Gaji</span><span class="val" id="detailSalary">-</span></div>
+                            <div class="item"><span class="lbl">Potongan</span><span class="val" id="detailDeduction">-</span></div>
+                            <div class="item full"><span class="lbl">Alamat</span><span class="val" id="detailAddress">-</span></div>
+                            <div class="item full"><span class="lbl">Keterangan Potongan</span><span class="val" id="detailDeductionNote">-</span></div>
+                        </div>
+
+                        <!-- Statistik -->
+                        <div class="modal-stats" id="detailStats">
+                            <div class="stat-item hadir"><div class="num" id="statHadir">0</div><div class="lbl">Hadir</div></div>
+                            <div class="stat-item izin"><div class="num" id="statIzin">0</div><div class="lbl">Izin</div></div>
+                            <div class="stat-item tidak"><div class="num" id="statTidak">0</div><div class="lbl">Tidak</div></div>
+                            <div class="stat-item persen"><div class="num" id="statPersen">0%</div><div class="lbl">Kehadiran</div></div>
+                        </div>
+                    </div>
+
+                    <!-- KOLOM KANAN: KALENDER -->
+                    <div class="modal-right">
+                        <div class="calendar-container" style="box-shadow:none;padding:0;border:none;background:transparent;">
+                            <div class="calendar-header">
+                                <button class="nav-btn" onclick="changeDetailMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+                                <h3 id="detailMonthYear">Juli 2026</h3>
+                                <button class="nav-btn" onclick="changeDetailMonth(1)"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                            <div class="calendar-grid" id="detailCalendarGrid">
+                                <div class="day-name">Min</div>
+                                <div class="day-name">Sen</div>
+                                <div class="day-name">Sel</div>
+                                <div class="day-name">Rab</div>
+                                <div class="day-name">Kam</div>
+                                <div class="day-name">Jum</div>
+                                <div class="day-name">Sab</div>
+                            </div>
+                            <div class="calendar-legend">
+                                <span class="legend-item"><span class="dot h"></span> Hadir</span>
+                                <span class="legend-item"><span class="dot i"></span> Izin</span>
+                                <span class="legend-item"><span class="dot t"></span> Tidak</span>
+                                <span class="legend-item"><span class="dot l"></span> Libur</span>
+                                <span class="legend-item"><span class="dot b"></span> Belum</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="modal-actions">
+                    <button class="btn btn-primary" onclick="printDetail()"><i class="fas fa-print"></i> Cetak Biasa</button>
+                    <button class="btn btn-outline" onclick="printThermal()"><i class="fas fa-receipt"></i> Cetak Thermal</button>
+                    <button class="btn btn-outline" onclick="closeDetailModal()"><i class="fas fa-times"></i> Tutup</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =============================================================
+        MODAL EDIT STATUS TANGGAL
+        ============================================================= -->
+        <div class="modal-overlay" id="dateModal">
+            <div class="modal">
+                <button class="modal-close" onclick="closeDateModal()"><i class="fas fa-times"></i></button>
+                <h2>Edit Status Kehadiran</h2>
+                <p class="sub" id="dateModalInfo">Tanggal: <span id="dateModalDate"></span></p>
+                <p style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:10px;" id="dateModalEmployee"></p>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <div class="status-options" id="statusOptions">
+                        <div class="status-opt active-hadir" data-value="hadir" onclick="selectStatus('hadir')">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Hadir</span>
+                        </div>
+                        <div class="status-opt" data-value="izin" onclick="selectStatus('izin')">
+                            <i class="fas fa-clock"></i>
+                            <span>Izin</span>
+                        </div>
+                        <div class="status-opt" data-value="tidak" onclick="selectStatus('tidak')">
+                            <i class="fas fa-times-circle"></i>
+                            <span>Tidak</span>
+                        </div>
+                        <div class="status-opt" data-value="libur" onclick="selectStatus('libur')">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Libur</span>
+                        </div>
+                        <div class="status-opt" data-value="belum" onclick="selectStatus('belum')">
+                            <i class="fas fa-minus-circle"></i>
+                            <span>Belum</span>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" id="dateModalSelected" value="hadir">
+
+                <div class="modal-actions">
+                    <button class="btn btn-success" onclick="saveDateStatus()"><i class="fas fa-save"></i> Simpan</button>
+                    <button class="btn btn-outline" onclick="closeDateModal()"><i class="fas fa-times"></i> Batal</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // ============================================================
+        // DATA
+        // ============================================================
+        let employees = [];
+        let attendance = {};
+        let nextId = 1;
+        let detailCurrentEmployee = null;
+        let detailMonth = 6;
+        let detailYear = 2026;
+        let selectedDateForEdit = null;
+        let charts = {};
+
+        const statusLabels = {
+            'hadir': { label: 'Hadir', cls: 'hadir' },
+            'izin': { label: 'Izin', cls: 'izin' },
+            'tidak': { label: 'Tidak Hadir', cls: 'tidak' },
+            'libur': { label: 'Libur', cls: 'libur' },
+            'belum': { label: 'Belum', cls: 'belum' }
+        };
+
+        const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+
+        // ============================================================
+        // THEME
+        // ============================================================
+        const THEME_KEY = 'absensi_theme_v4';
+
+        function getStoredTheme() {
+            return localStorage.getItem(THEME_KEY) || 'light';
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.removeAttribute('data-theme');
+            if (theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else if (theme === 'monochrome') {
+                document.documentElement.setAttribute('data-theme', 'monochrome');
+            }
+
+            document.querySelectorAll('.theme-dropdown .theme-opt').forEach(opt => {
+                const check = opt.querySelector('.check');
+                const optTheme = opt.getAttribute('data-theme');
+                if (check) {
+                    check.classList.toggle('active', optTheme === theme);
+                }
+            });
+
+            const icon = document.getElementById('themeIcon');
+            if (icon) {
+                if (theme === 'dark') icon.className = 'fas fa-moon';
+                else if (theme === 'monochrome') icon.className = 'fas fa-adjust';
+                else icon.className = 'fas fa-sun';
+            }
+
+            localStorage.setItem(THEME_KEY, theme);
+            setTimeout(() => { updateDashboard(); }, 100);
+        }
+
+        function setTheme(theme) {
+            applyTheme(theme);
+            document.getElementById('themeDropdown').classList.remove('open');
+            const labels = { light: '☀️ Light (Profesional)', dark: '🌙 Dark', monochrome: '⚫ Hitam-Putih' };
+            showToast(labels[theme] || theme);
+        }
+
+        function toggleThemeDropdown() {
+            document.getElementById('themeDropdown').classList.toggle('open');
+        }
+
+        // ============================================================
+        // TOAST
+        // ============================================================
+        let toastTimer;
+
+        function showToast(msg, duration = 2000) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+        }
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('id-ID', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    document.getElementById(this.dataset.tab).classList.add('active');
+                });
+            });
+
+            document.getElementById('employeeModal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal();
+            });
+            document.getElementById('detailModal').addEventListener('click', function(e) {
+                if (e.target === this) closeDetailModal();
+            });
+            document.getElementById('dateModal').addEventListener('click', function(e) {
+                if (e.target === this) closeDateModal();
+            });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeModal();
+                    closeDetailModal();
+                    closeDateModal();
+                    document.getElementById('themeDropdown').classList.remove('open');
+                }
+            });
+
+            document.addEventListener('click', function(e) {
+                const dropdown = document.getElementById('themeDropdown');
+                const toggle = document.querySelector('.theme-selector .theme-toggle-btn');
+                if (dropdown && toggle && !dropdown.contains(e.target) && !toggle.contains(e.target)) {
+                    dropdown.classList.remove('open');
+                }
+            });
+
+            const storedTheme = getStoredTheme();
+            applyTheme(storedTheme);
+
+            loadFromStorage();
+            populateDepartmentFilter();
+            populateDeptFilterEmployee();
+            renderEmployees();
+            updateDashboard();
+
+            const savedCompany = localStorage.getItem('companyName') || 'PT Maju Jaya';
+            document.getElementById('appTitle').innerHTML = `${savedCompany} - <span>Rekap Absensi</span>`;
+        });
+
+        // ============================================================
+        // LOCAL STORAGE
+        // ============================================================
+        function saveToStorage() {
+            try {
+                localStorage.setItem('absensi_data', JSON.stringify({ employees, attendance, nextId }));
+            } catch (e) {}
+        }
+
+        function loadFromStorage() {
+            try {
+                const data = localStorage.getItem('absensi_data');
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    employees = parsed.employees || [];
+                    attendance = parsed.attendance || {};
+                    nextId = parsed.nextId || 1;
+                }
+            } catch (e) {}
+            saveToStorage();
+        }
+
+        // ============================================================
+        // FILTER
+        // ============================================================
+        function populateDeptFilterEmployee() {
+            const depts = [...new Set(employees.map(e => e.department))];
+            const select = document.getElementById('deptFilterEmployee');
+            const current = select.value;
+            select.innerHTML = '<option value="all">Semua Departemen</option>';
+            depts.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d;
+                opt.textContent = d;
+                select.appendChild(opt);
+            });
+            if (current && depts.includes(current)) select.value = current;
+            filterEmployeeByDept();
+        }
+
+        function filterEmployeeByDept() {
+            const dept = document.getElementById('deptFilterEmployee').value;
+            const cards = document.querySelectorAll('.employee-card');
+            let visible = 0;
+            cards.forEach(card => {
+                const cardDept = card.dataset.department || '';
+                if (dept === 'all' || cardDept === dept) {
+                    card.style.display = 'block';
+                    visible++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            document.getElementById('filteredCount').textContent =
+                visible > 0 ? `Menampilkan ${visible} karyawan` : 'Tidak ada karyawan';
+        }
+
+        function populateDepartmentFilter() {
+            const depts = [...new Set(employees.map(e => e.department))];
+            const select = document.getElementById('filterDept');
+            const current = select.value;
+            select.innerHTML = '<option value="all">Semua</option>';
+            depts.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d;
+                opt.textContent = d;
+                select.appendChild(opt);
+            });
+            if (current && depts.includes(current)) select.value = current;
+        }
+
+        // ============================================================
+        // RENDER EMPLOYEES
+        // ============================================================
+        function renderEmployees() {
+            const container = document.getElementById('employeeDetail');
+
+            if (employees.length === 0) {
+                container.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-users"></i>
+                                <h3>Belum Ada Data Karyawan</h3>
+                                <p>Mulai dengan menambahkan karyawan baru. Klik tombol "Tambah Karyawan" di atas.</p>
+                                <button class="btn btn-accent" onclick="openAddModal()"><i class="fas fa-plus"></i> Tambah Karyawan</button>
+                            </div>
+                        `;
+                document.getElementById('employeeCount').textContent = '0';
+                return;
+            }
+
+            container.innerHTML = '';
+
+            employees.forEach(emp => {
+                const att = attendance[emp.id] || {};
+                const startDate = new Date(detailYear, detailMonth, 1);
+                const endDate = new Date(detailYear, detailMonth + 1, 0);
+                let hadir = 0,
+                    izin = 0,
+                    tidak = 0,
+                    libur = 0,
+                    belum = 0;
+                const current = new Date(startDate);
+                while (current <= endDate) {
+                    const dateStr = current.toISOString().slice(0, 10);
+                    const status = att[dateStr] || 'belum';
+                    if (status === 'hadir') hadir++;
+                    else if (status === 'izin') izin++;
+                    else if (status === 'tidak') tidak++;
+                    else if (status === 'libur') libur++;
+                    else if (status === 'belum') belum++;
+                    current.setDate(current.getDate() + 1);
+                }
+                const totalRecorded = hadir + izin + tidak + libur;
+                const pct = totalRecorded > 0 ? ((hadir / totalRecorded) * 100).toFixed(1) : 0;
+
+                const card = document.createElement('div');
+                card.className = 'employee-card';
+                card.dataset.department = emp.department || '';
+                card.dataset.name = emp.name.toLowerCase();
+                card.innerHTML = `
+                            <div class="card-header">
+                                <h4><i class="fas fa-user-circle"></i> ${emp.name}</h4>
+                                <div class="card-actions">
+                                    <button class="btn-edit" onclick="event.stopPropagation();openEditModal(${emp.id})" title="Edit"><i class="fas fa-pen"></i></button>
+                                    <button class="btn-delete" onclick="event.stopPropagation();deleteEmployee(${emp.id})" title="Hapus"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                            <div class="dept"><i class="fas fa-building"></i> ${emp.department || 'Tanpa Dept'} • ID: ${emp.id}</div>
+                            <div class="detail-grid">
+                                <div class="detail-item"><span class="label">Hadir</span><span class="value" style="color:#1a8a5a;">${hadir}</span></div>
+                                <div class="detail-item"><span class="label">Izin</span><span class="value" style="color:#b8860b;">${izin}</span></div>
+                                <div class="detail-item"><span class="label">Tidak Hadir</span><span class="value" style="color:#c0392b;">${tidak}</span></div>
+                                <div class="detail-item"><span class="label">Libur</span><span class="value" style="color:#8a88b0;">${libur}</span></div>
+                                <div class="detail-item"><span class="label">Belum</span><span class="value" style="color:#888;">${belum}</span></div>
+                                <div class="detail-item" style="grid-column:1/-1;"><span class="label">% Kehadiran</span><span class="value" style="color:${pct >= 80 ? '#1a8a5a' : pct >= 50 ? '#b8860b' : '#c0392b'};">${pct}%</span></div>
+                            </div>
+                            <div class="click-hint"><i class="fas fa-chevron-right"></i> Klik detail</div>
+                        `;
+                card.addEventListener('click', () => openDetailModal(emp.id));
+                container.appendChild(card);
+            });
+
+            document.getElementById('employeeCount').textContent = employees.length;
+            filterEmployeeByDept();
+            saveToStorage();
+        }
+
+        // ============================================================
+        // DETAIL MODAL - LANDSCAPE DUA KOLOM (DIPERBAIKI)
+        // ============================================================
+        function openDetailModal(userId) {
+            // Jika modal sudah terbuka, tutup dulu untuk menghindari konflik
+            const modalEl = document.getElementById('detailModal');
+            if (modalEl.classList.contains('show')) {
+                closeDetailModal();
+            }
+
+            const emp = employees.find(e => e.id === userId);
+            if (!emp) return;
+            detailCurrentEmployee = emp;
+
+            // Pastikan semua elemen yang akan diisi ada, jika tidak ada, buat fallback
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+            const setHTML = (id, html) => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = html;
+            };
+
+            setText('detailName', emp.name);
+            setText('detailId', emp.id);
+            setHTML('detailSub', `<i class="fas fa-building"></i> ${emp.department || 'Tanpa Departemen'} • ID: ${emp.id}`);
+            setText('detailPhone', emp.phone || '-');
+            setText('detailJoinDate', emp.joinDate ? formatDate(emp.joinDate) : '-');
+            setText('detailAddress', emp.address || '-');
+            setText('detailSalary', emp.salary ? 'Rp ' + formatNumber(emp.salary) : '-');
+            setText('detailDeduction', emp.deduction ? 'Rp ' + formatNumber(emp.deduction) : '-');
+            setText('detailDeductionNote', emp.deductionNote || '-');
+
+            updateDetailStats();
+            renderDetailCalendar();
+
+            modalEl.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function updateDetailStats() {
+            if (!detailCurrentEmployee) return;
+            const att = attendance[detailCurrentEmployee.id] || {};
+            const startDate = new Date(detailYear, detailMonth, 1);
+            const endDate = new Date(detailYear, detailMonth + 1, 0);
+            let hadir = 0,
+                izin = 0,
+                tidak = 0,
+                libur = 0,
+                belum = 0;
+            const current = new Date(startDate);
+            while (current <= endDate) {
+                const dateStr = current.toISOString().slice(0, 10);
+                const status = att[dateStr] || 'belum';
+                if (status === 'hadir') hadir++;
+                else if (status === 'izin') izin++;
+                else if (status === 'tidak') tidak++;
+                else if (status === 'libur') libur++;
+                else if (status === 'belum') belum++;
+                current.setDate(current.getDate() + 1);
+            }
+            const totalRecorded = hadir + izin + tidak + libur;
+            const pct = totalRecorded > 0 ? ((hadir / totalRecorded) * 100).toFixed(1) : 0;
+
+            setText('statHadir', hadir);
+            setText('statIzin', izin);
+            setText('statTidak', tidak);
+            setText('statPersen', pct + '%');
+        }
+
+        function renderDetailCalendar() {
+            if (!detailCurrentEmployee) return;
+            const grid = document.getElementById('detailCalendarGrid');
+            if (!grid) return;
+            const monthYear = document.getElementById('detailMonthYear');
+            if (monthYear) monthYear.textContent = `${monthNames[detailMonth]} ${detailYear}`;
+
+            const dayNames = grid.querySelectorAll('.day-name');
+            grid.innerHTML = '';
+            dayNames.forEach(name => grid.appendChild(name));
+
+            const firstDay = new Date(detailYear, detailMonth, 1).getDay();
+            const daysInMonth = new Date(detailYear, detailMonth + 1, 0).getDate();
+            const today = new Date();
+
+            for (let i = 0; i < firstDay; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'day-cell other-month';
+                empty.style.background = 'transparent';
+                empty.style.border = 'none';
+                empty.style.cursor = 'default';
+                grid.appendChild(empty);
+            }
+
+            const att = attendance[detailCurrentEmployee.id] || {};
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const date = new Date(detailYear, detailMonth, d);
+                const dateStr = date.toISOString().slice(0, 10);
+                const status = att[dateStr] || 'belum';
+                const info = statusLabels[status] || statusLabels['belum'];
+                const isToday = date.toDateString() === today.toDateString();
+
+                const cell = document.createElement('div');
+                cell.className = `day-cell ${info.cls}`;
+                if (isToday) cell.classList.add('today');
+                cell.innerHTML =
+                    `
+                            <div class="date-num">${d}</div>
+                            <div class="status-label">${info.label}</div>
+                            <div class="status-dot"></div>
+                        `;
+                cell.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    openDateModal(detailCurrentEmployee.id, dateStr);
+                });
+                grid.appendChild(cell);
+            }
+        }
+
+        function changeDetailMonth(delta) {
+            if (!detailCurrentEmployee) return;
+            detailMonth += delta;
+            if (detailMonth < 0) { detailMonth = 11;
+                detailYear--; } else if (detailMonth > 11) { detailMonth = 0;
+                detailYear++; }
+            renderDetailCalendar();
+            updateDetailStats();
+        }
+
+        function closeDetailModal() {
+            const modalEl = document.getElementById('detailModal');
+            if (modalEl) modalEl.classList.remove('show');
+            document.body.style.overflow = '';
+            detailCurrentEmployee = null;
+        }
+
+        // Helper untuk set textContent dengan aman
+        function setText(id, val) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+        }
+
+        // ============================================================
+        // PRINT NORMAL - dual kolom (tidak diubah)
+        // ============================================================
+        function printDetail() {
+            if (!detailCurrentEmployee) return;
+            const emp = detailCurrentEmployee;
+            const companyName = localStorage.getItem('companyName') || 'PT Maju Jaya';
+
+            const att = attendance[emp.id] || {};
+            const startDate = new Date(detailYear, detailMonth, 1);
+            const endDate = new Date(detailYear, detailMonth + 1, 0);
+            let hadir = 0,
+                izin = 0,
+                tidak = 0,
+                libur = 0,
+                belum = 0;
+            const current = new Date(startDate);
+            while (current <= endDate) {
+                const dateStr = current.toISOString().slice(0, 10);
+                const status = att[dateStr] || 'belum';
+                if (status === 'hadir') hadir++;
+                else if (status === 'izin') izin++;
+                else if (status === 'tidak') tidak++;
+                else if (status === 'libur') libur++;
+                else if (status === 'belum') belum++;
+                current.setDate(current.getDate() + 1);
+            }
+            const totalRecorded = hadir + izin + tidak + libur;
+            const pct = totalRecorded > 0 ? ((hadir / totalRecorded) * 100).toFixed(1) : 0;
+            const daysInMonth = new Date(detailYear, detailMonth + 1, 0).getDate();
+            const firstDay = new Date(detailYear, detailMonth, 1).getDay();
+
+            // Build calendar grid HTML
+            let calHtml = '';
+            const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            for (let i = 0; i < 7; i++) {
+                calHtml += `<div class="day-name">${dayNames[i]}</div>`;
+            }
+            for (let i = 0; i < firstDay; i++) {
+                calHtml += `<div class="day-cell other-month"></div>`;
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = new Date(detailYear, detailMonth, d).toISOString().slice(0, 10);
+                const status = att[dateStr] || 'belum';
+                const info = statusLabels[status] || statusLabels['belum'];
+                const cls = info.cls;
+                const label = info.label;
+                calHtml += `
+                            <div class="day-cell ${cls}">
+                                <div class="date-num">${d}</div>
+                                <div class="status-label">${label}</div>
+                            </div>
+                        `;
+            }
+
+            const printWin = window.open('', '_blank', 'width=900,height=700');
+            printWin.document.write(`
+                        <html><head>
+                            <title>Laporan Karyawan - ${emp.name}</title>
+                            <style>
+                                body { font-family: 'Inter', -apple-system, sans-serif; padding: 20px; color: #1a1e30; background: #fff; font-weight: 500; }
+                                .header { border-bottom: 3px solid #1a2a6c; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+                                .header h2 { font-size: 20px; font-weight: 700; margin: 0; }
+                                .header .sub { color: #6b7088; font-size: 12px; font-weight: 500; }
+                                .header .company { font-size: 13px; color: #1a2a6c; font-weight: 600; }
+                                .badge-accent { background: #1a2a6c; color: #fff; padding: 2px 12px; border-radius: 20px; font-size: 10px; font-weight: 600; display: inline-block; }
+                                .body-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 20px; }
+                                .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; padding: 12px 16px; background: #f7f8fa; border-radius: 8px; border: 1px solid #e2e5ed; }
+                                .info-grid .item { display: flex; flex-direction: column; }
+                                .info-grid .item .lbl { font-size: 9px; color: #6b7088; text-transform: uppercase; letter-spacing: 0.3px; font-weight: 700; }
+                                .info-grid .item .val { font-weight: 700; font-size: 13px; }
+                                .info-grid .item.full { grid-column: 1 / -1; }
+                                .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+                                .stat-item { background: #f7f8fa; padding: 6px 6px; border-radius: 6px; text-align: center; border: 1px solid #e2e5ed; }
+                                .stat-item .num { font-size: 18px; font-weight: 700; }
+                                .stat-item .lbl { font-size: 9px; color: #6b7088; font-weight: 500; text-transform: uppercase; }
+                                .stat-item.hadir .num { color: #1a8a5a; }
+                                .stat-item.izin .num { color: #b8860b; }
+                                .stat-item.tidak .num { color: #c0392b; }
+                                .stat-item.persen .num { color: #1a2a6c; }
+                                .calendar-container { background: #f7f8fa; border-radius: 8px; padding: 12px 14px; border: 1px solid #e2e5ed; }
+                                .calendar-container h3 { font-size: 14px; margin-bottom: 6px; }
+                                .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+                                .calendar-grid .day-name { text-align: center; font-size: 8px; font-weight: 700; color: #6b7088; padding: 3px 0; text-transform: uppercase; }
+                                .calendar-grid .day-cell { text-align: center; padding: 4px 2px; border-radius: 4px; border: 1px solid #e2e5ed; font-size: 9px; font-weight: 600; background: #fff; display: flex; flex-direction: column; align-items: center; }
+                                .calendar-grid .day-cell .date-num { font-size: 11px; font-weight: 700; }
+                                .calendar-grid .day-cell .status-label { font-size: 6px; font-weight: 600; padding: 1px 4px; border-radius: 8px; }
+                                .calendar-grid .day-cell.hadir { background: #d4edda; border-color: #1a8a5a; }
+                                .calendar-grid .day-cell.hadir .status-label { background: #1a8a5a; color: #fff; }
+                                .calendar-grid .day-cell.izin { background: #fff3cd; border-color: #b8860b; }
+                                .calendar-grid .day-cell.izin .status-label { background: #b8860b; color: #fff; }
+                                .calendar-grid .day-cell.tidak { background: #f8d7da; border-color: #c0392b; }
+                                .calendar-grid .day-cell.tidak .status-label { background: #c0392b; color: #fff; }
+                                .calendar-grid .day-cell.libur { background: #d6d8e8; border-color: #6b7088; }
+                                .calendar-grid .day-cell.libur .status-label { background: #6b7088; color: #fff; }
+                                .calendar-grid .day-cell.belum { background: #eaeaea; border-color: #ccc; opacity: 0.7; }
+                                .calendar-grid .day-cell.belum .status-label { background: #aaa; color: #fff; }
+                                .calendar-grid .day-cell.other-month { opacity: 0.15; background: #f5f5f5; border-color: #eee; }
+                                .footer { margin-top: 16px; text-align: center; color: #9ea3b8; font-size: 9px; border-top: 1px solid #e2e5ed; padding-top: 10px; }
+                                .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; justify-content: center; border-top: 1px solid #e2e5ed; padding-top: 8px; }
+                                .legend .item { display: flex; align-items: center; gap: 4px; font-size: 8px; color: #6b7088; font-weight: 600; }
+                                .legend .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; border: 1px solid #ddd; }
+                                .legend .dot.h { background: #1a8a5a; }
+                                .legend .dot.i { background: #b8860b; }
+                                .legend .dot.t { background: #c0392b; }
+                                .legend .dot.l { background: #6b7088; }
+                                .legend .dot.b { background: #aaa; }
+                                .modal-actions { display: none; }
+                                .modal-close { display: none; }
+                                .btn-print-only { display: none; }
+                                @media print { body { padding: 10px; } .body-grid { display: grid !important; } }
+                            </style>
+                        </head><body>
+                            <div class="header">
+                                <div>
+                                    <div class="company">${companyName}</div>
+                                    <h2>${emp.name}</h2>
+                                    <div class="sub"><i class="fas fa-building"></i> ${emp.department || 'Tanpa Departemen'} • ID: ${emp.id}</div>
+                                </div>
+                                <span class="badge-accent">Laporan Absensi</span>
+                            </div>
+
+                            <div class="body-grid">
+                                <!-- KIRI -->
+                                <div>
+                                    <div class="info-grid">
+                                        <div class="item"><span class="lbl">Telepon</span><span class="val">${emp.phone || '-'}</span></div>
+                                        <div class="item"><span class="lbl">Bergabung</span><span class="val">${emp.joinDate ? formatDate(emp.joinDate) : '-'}</span></div>
+                                        <div class="item"><span class="lbl">Gaji</span><span class="val">${emp.salary ? 'Rp ' + formatNumber(emp.salary) : '-'}</span></div>
+                                        <div class="item"><span class="lbl">Potongan</span><span class="val">${emp.deduction ? 'Rp ' + formatNumber(emp.deduction) : '-'}</span></div>
+                                        <div class="item full"><span class="lbl">Alamat</span><span class="val">${emp.address || '-'}</span></div>
+                                        <div class="item full"><span class="lbl">Keterangan Potongan</span><span class="val">${emp.deductionNote || '-'}</span></div>
+                                    </div>
+
+                                    <div class="stats">
+                                        <div class="stat-item hadir"><div class="num">${hadir}</div><div class="lbl">Hadir</div></div>
+                                        <div class="stat-item izin"><div class="num">${izin}</div><div class="lbl">Izin</div></div>
+                                        <div class="stat-item tidak"><div class="num">${tidak}</div><div class="lbl">Tidak</div></div>
+                                        <div class="stat-item persen"><div class="num">${pct}%</div><div class="lbl">Kehadiran</div></div>
+                                    </div>
+                                </div>
+
+                                <!-- KANAN: KALENDER -->
+                                <div class="calendar-container">
+                                    <h3>${monthNames[detailMonth]} ${detailYear}</h3>
+                                    <div class="calendar-grid">${calHtml}</div>
+                                    <div class="legend">
+                                        <span class="item"><span class="dot h"></span> Hadir</span>
+                                        <span class="item"><span class="dot i"></span> Izin</span>
+                                        <span class="item"><span class="dot t"></span> Tidak</span>
+                                        <span class="item"><span class="dot l"></span> Libur</span>
+                                        <span class="item"><span class="dot b"></span> Belum</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="footer">Dicetak pada: ${new Date().toLocaleString('id-ID')}</div>
+                            <script>
+                                window.onload = function() {
+                                    window.print();
+                                    setTimeout(function(){ window.close(); }, 1500);
+                                }
+                            <\/script>
+                        </body></html>
+                    `);
+            printWin.document.close();
+        }
+
+        // ============================================================
+        // PRINT THERMAL - 80mm x 150mm (tidak diubah)
+        // ============================================================
+        function printThermal() {
+            if (!detailCurrentEmployee) return;
+            const emp = detailCurrentEmployee;
+            const companyName = localStorage.getItem('companyName') || 'PT Maju Jaya';
+
+            const att = attendance[emp.id] || {};
+            const startDate = new Date(detailYear, detailMonth, 1);
+            const endDate = new Date(detailYear, detailMonth + 1, 0);
+            let hadir = 0,
+                izin = 0,
+                tidak = 0,
+                libur = 0,
+                belum = 0;
+            const current = new Date(startDate);
+            while (current <= endDate) {
+                const dateStr = current.toISOString().slice(0, 10);
+                const status = att[dateStr] || 'belum';
+                if (status === 'hadir') hadir++;
+                else if (status === 'izin') izin++;
+                else if (status === 'tidak') tidak++;
+                else if (status === 'libur') libur++;
+                else if (status === 'belum') belum++;
+                current.setDate(current.getDate() + 1);
+            }
+            const totalRecorded = hadir + izin + tidak + libur;
+            const pct = totalRecorded > 0 ? ((hadir / totalRecorded) * 100).toFixed(1) : 0;
+            const daysInMonth = new Date(detailYear, detailMonth + 1, 0).getDate();
+            const firstDay = new Date(detailYear, detailMonth, 1).getDay();
+
+            // Build mini calendar grid for thermal (compact)
+            let calHtml = '';
+            const dayNamesThermal = ['M', 'S', 'S', 'R', 'K', 'J', 'S'];
+            for (let i = 0; i < 7; i++) {
+                calHtml += `<div class="day-name">${dayNamesThermal[i]}</div>`;
+            }
+            for (let i = 0; i < firstDay; i++) {
+                calHtml += `<div class="day-cell other-month"></div>`;
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = new Date(detailYear, detailMonth, d).toISOString().slice(0, 10);
+                const status = att[dateStr] || 'belum';
+                const info = statusLabels[status] || statusLabels['belum'];
+                const cls = info.cls;
+                const label = info.label;
+                calHtml += `
+                            <div class="day-cell ${cls}">
+                                <div class="date-num">${d}</div>
+                                <div class="status-label">${label}</div>
+                            </div>
+                        `;
+            }
+
+            const printWin = window.open('', '_blank', 'width=300,height=400');
+            printWin.document.write(`
+                        <html><head>
+                            <title>Thermal - ${emp.name}</title>
+                            <style>
+                                * { margin: 0; padding: 0; box-sizing: border-box; }
+                                body {
+                                    font-family: 'Courier New', monospace;
+                                    padding: 4px 6px;
+                                    width: 80mm;
+                                    margin: 0 auto;
+                                    background: #fff;
+                                    color: #000;
+                                    font-size: 6.5px;
+                                    font-weight: 600;
+                                    line-height: 1.3;
+                                }
+                                .center { text-align: center; }
+                                .divider { border-top: 1px dashed #999; margin: 2px 0; }
+                                .row { display: flex; justify-content: space-between; padding: 0px 0; font-size: 6px; }
+                                .row .lbl { color: #666; }
+                                .row .val { font-weight: 700; }
+                                .title { font-size: 9px; font-weight: 700; letter-spacing: 0.5px; }
+                                .sub-title { font-size: 5.5px; color: #666; font-weight: 600; }
+                                .name { font-size: 8px; font-weight: 700; }
+                                .dept-id { font-size: 5.5px; color: #666; font-weight: 600; }
+                                .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin: 2px 0; }
+                                .stats-grid .item { text-align: center; background: #f5f5f5; padding: 2px 1px; border-radius: 3px; border: 1px solid #eee; }
+                                .stats-grid .item .num { font-size: 10px; font-weight: 800; }
+                                .stats-grid .item .lbl { font-size: 4px; text-transform: uppercase; color: #666; font-weight: 700; }
+                                .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; margin: 2px 0; }
+                                .cal-grid .day-name { text-align: center; font-size: 3.5px; font-weight: 700; color: #666; padding: 1px 0; }
+                                .cal-grid .day-cell { text-align: center; padding: 1px 0; border-radius: 2px; border: 1px solid #ddd; font-size: 3.5px; font-weight: 600; background: #fafafa; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 12px; }
+                                .cal-grid .day-cell .date-num { font-size: 5px; font-weight: 700; }
+                                .cal-grid .day-cell .status-label { font-size: 3px; font-weight: 700; padding: 0 2px; border-radius: 3px; }
+                                .cal-grid .day-cell.hadir { background: #d4edda; border-color: #1a8a5a; }
+                                .cal-grid .day-cell.hadir .status-label { background: #1a8a5a; color: #fff; }
+                                .cal-grid .day-cell.izin { background: #fff3cd; border-color: #b8860b; }
+                                .cal-grid .day-cell.izin .status-label { background: #b8860b; color: #fff; }
+                                .cal-grid .day-cell.tidak { background: #f8d7da; border-color: #c0392b; }
+                                .cal-grid .day-cell.tidak .status-label { background: #c0392b; color: #fff; }
+                                .cal-grid .day-cell.libur { background: #d6d8e8; border-color: #6b7088; }
+                                .cal-grid .day-cell.libur .status-label { background: #6b7088; color: #fff; }
+                                .cal-grid .day-cell.belum { background: #eaeaea; border-color: #ccc; opacity: 0.7; }
+                                .cal-grid .day-cell.belum .status-label { background: #aaa; color: #fff; }
+                                .cal-grid .day-cell.belum .date-num { color: #888; }
+                                .cal-grid .day-cell.other-month { opacity: 0.1; background: #f5f5f5; border-color: #eee; }
+                                .footer { text-align: center; font-size: 4px; color: #999; font-weight: 500; margin-top: 3px; border-top: 1px dashed #ddd; padding-top: 3px; }
+                                .legend { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 3px; border-top: 1px solid #eee; padding-top: 3px; }
+                                .legend .item { display: flex; align-items: center; gap: 2px; font-size: 4px; color: #666; font-weight: 600; }
+                                .legend .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; border: 1px solid #ddd; }
+                                .legend .dot.h { background: #1a8a5a; }
+                                .legend .dot.i { background: #b8860b; }
+                                .legend .dot.t { background: #c0392b; }
+                                .legend .dot.l { background: #6b7088; }
+                                .legend .dot.b { background: #aaa; }
+                                .modal-actions { display: none; }
+                                .modal-close { display: none; }
+                                .btn-print-only { display: none; }
+                                @media print { body { padding: 2px 3px; } }
+                            </style>
+                        </head><body>
+                            <div class="center">
+                                <div class="title">${companyName}</div>
+                                <div class="sub-title">LAPORAN ABSENSI</div>
+                                <div class="divider"></div>
+                                <div class="name">${emp.name}</div>
+                                <div class="dept-id">${emp.department || 'Tanpa Dept'} • ID: ${emp.id}</div>
+                                <div class="sub-title">${monthNames[detailMonth]} ${detailYear}</div>
+                                <div class="divider"></div>
+                            </div>
+
+                            <div class="row"><span class="lbl">Telepon</span><span class="val">${emp.phone || '-'}</span></div>
+                            ${emp.deduction ? `<div class="row"><span class="lbl">Potongan</span><span class="val">Rp ${formatNumber(emp.deduction)}${emp.deductionNote ? ' ('+emp.deductionNote+')' : ''}</span></div>` : ''}
+
+                            <div class="divider"></div>
+
+                            <div class="stats-grid">
+                                <div class="item"><div class="num" style="color:#1a8a5a;">${hadir}</div><div class="lbl">Hadir</div></div>
+                                <div class="item"><div class="num" style="color:#b8860b;">${izin}</div><div class="lbl">Izin</div></div>
+                                <div class="item"><div class="num" style="color:#c0392b;">${tidak}</div><div class="lbl">Tidak</div></div>
+                                <div class="item"><div class="num" style="color:#1a2a6c;">${pct}%</div><div class="lbl">Kehadiran</div></div>
+                            </div>
+
+                            <div class="divider"></div>
+
+                            <div class="cal-grid">
+                                ${calHtml}
+                            </div>
+
+                            <div class="legend">
+                                <span class="item"><span class="dot h"></span> H</span>
+                                <span class="item"><span class="dot i"></span> I</span>
+                                <span class="item"><span class="dot t"></span> T</span>
+                                <span class="item"><span class="dot l"></span> L</span>
+                                <span class="item"><span class="dot b"></span> B</span>
+                            </div>
+
+                            <div class="footer">
+                                Dicetak: ${new Date().toLocaleString('id-ID')}
+                            </div>
+                            <script>
+                                window.onload = function() {
+                                    window.print();
+                                    setTimeout(function(){ window.close(); }, 1500);
+                                }
+                            <\/script>
+                        </body></html>
+                    `);
+            printWin.document.close();
+        }
+
+        // ============================================================
+        // MODAL TANGGAL (tidak diubah)
+        // ============================================================
+        function openDateModal(userId, dateStr) {
+            const emp = employees.find(e => e.id === userId);
+            if (!emp) return;
+            selectedDateForEdit = { userId, dateStr };
+            document.getElementById('dateModalDate').textContent = dateStr;
+            document.getElementById('dateModalEmployee').textContent = `${emp.name} • ${emp.department || 'Tanpa Dept'}`;
+
+            const currentStatus = attendance[userId]?.[dateStr] || 'belum';
+            document.getElementById('dateModalSelected').value = currentStatus;
+
+            document.querySelectorAll('.status-opt').forEach(el => {
+                el.className = 'status-opt';
+                if (el.dataset.value === currentStatus) {
+                    el.classList.add('active-' + currentStatus);
+                }
+            });
+
+            document.getElementById('dateModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function selectStatus(status) {
+            document.getElementById('dateModalSelected').value = status;
+
+            document.querySelectorAll('.status-opt').forEach(el => {
+                el.className = 'status-opt';
+                if (el.dataset.value === status) {
+                    el.classList.add('active-' + status);
+                }
+            });
+        }
+
+        function saveDateStatus() {
+            const { userId, dateStr } = selectedDateForEdit;
+            const status = document.getElementById('dateModalSelected').value;
+            if (!attendance[userId]) attendance[userId] = {};
+            attendance[userId][dateStr] = status;
+            closeDateModal();
+            renderDetailCalendar();
+            renderEmployees();
+            updateDashboard();
+            saveToStorage();
+            showToast('✅ Status berhasil diupdate');
+        }
+
+        function closeDateModal() {
+            document.getElementById('dateModal').classList.remove('show');
+            document.body.style.overflow = '';
+            selectedDateForEdit = null;
+        }
+
+        // ============================================================
+        // CRUD (tidak diubah)
+        // ============================================================
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = 'Tambah Karyawan';
+            document.getElementById('modalSub').textContent = 'Lengkapi data diri karyawan baru';
+            document.getElementById('editId').value = '';
+            document.getElementById('formName').value = '';
+            document.getElementById('formDept').value = '';
+            document.getElementById('formId').value = '';
+            document.getElementById('formPhone').value = '';
+            document.getElementById('formAddress').value = '';
+            document.getElementById('formJoinDate').value = '';
+            document.getElementById('formSalary').value = '';
+            document.getElementById('formDeduction').value = '';
+            document.getElementById('formDeductionNote').value = '';
+            document.getElementById('employeeModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function openEditModal(id) {
+            const emp = employees.find(e => e.id === id);
+            if (!emp) return;
+            document.getElementById('modalTitle').textContent = 'Edit Karyawan';
+            document.getElementById('modalSub').textContent = 'Perbarui data diri karyawan';
+            document.getElementById('editId').value = id;
+            document.getElementById('formName').value = emp.name;
+            document.getElementById('formDept').value = emp.department || '';
+            document.getElementById('formId').value = emp.id;
+            document.getElementById('formPhone').value = emp.phone || '';
+            document.getElementById('formAddress').value = emp.address || '';
+            document.getElementById('formJoinDate').value = emp.joinDate || '';
+            document.getElementById('formSalary').value = emp.salary || '';
+            document.getElementById('formDeduction').value = emp.deduction || '';
+            document.getElementById('formDeductionNote').value = emp.deductionNote || '';
+            document.getElementById('employeeModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('employeeModal').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        function saveEmployee() {
+            const id = parseInt(document.getElementById('editId').value);
+            const name = document.getElementById('formName').value.trim();
+            const dept = document.getElementById('formDept').value.trim();
+            const userId = parseInt(document.getElementById('formId').value);
+            const phone = document.getElementById('formPhone').value.trim();
+            const address = document.getElementById('formAddress').value.trim();
+            const joinDate = document.getElementById('formJoinDate').value;
+            const salary = parseFloat(document.getElementById('formSalary').value) || 0;
+            const deduction = parseFloat(document.getElementById('formDeduction').value) || 0;
+            const deductionNote = document.getElementById('formDeductionNote').value.trim() || '-';
+
+            if (!name) { alert('Nama harus diisi!'); return; }
+            if (!dept) { alert('Departemen harus diisi!'); return; }
+            if (!userId) { alert('User ID harus diisi!'); return; }
+
+            if (id) {
+                const emp = employees.find(e => e.id === id);
+                if (emp) {
+                    emp.name = name;
+                    emp.department = dept;
+                    emp.phone = phone;
+                    emp.address = address;
+                    emp.joinDate = joinDate;
+                    emp.salary = salary;
+                    emp.deduction = deduction;
+                    emp.deductionNote = deductionNote;
+                    if (id !== userId) {
+                        attendance[userId] = attendance[id] || {};
+                        delete attendance[id];
+                        emp.id = userId;
+                    }
+                }
+            } else {
+                if (employees.find(e => e.id === userId)) {
+                    alert('User ID sudah digunakan!');
+                    return;
+                }
+                employees.push({ id: userId, name, department: dept, phone, address, joinDate, salary, deduction,
+                    deductionNote });
+                // TIDAK ADA PRE-POPULASI — semua hari default 'belum' (gray)
+                attendance[userId] = {};
+                if (userId >= nextId) nextId = userId + 1;
+            }
+
+            closeModal();
+            populateDepartmentFilter();
+            populateDeptFilterEmployee();
+            renderEmployees();
+            updateDashboard();
+            saveToStorage();
+            showToast('✅ Karyawan berhasil disimpan');
+        }
+
+        function deleteEmployee(id) {
+            if (!confirm('Yakin ingin menghapus karyawan ini dan semua data absensinya?')) return;
+            employees = employees.filter(e => e.id !== id);
+            delete attendance[id];
+            populateDepartmentFilter();
+            populateDeptFilterEmployee();
+            renderEmployees();
+            updateDashboard();
+            saveToStorage();
+            showToast('🗑️ Karyawan dihapus');
+        }
+
+        // ============================================================
+        // DASHBOARD (tidak diubah)
+        // ============================================================
+        function updateDashboard() {
+            const deptFilter = document.getElementById('filterDept').value;
+            const filtered = deptFilter === 'all' ? employees : employees.filter(e => e.department === deptFilter);
+            document.getElementById('totalKaryawan').textContent = filtered.length;
+
+            const startDate = new Date(detailYear, detailMonth, 1);
+            const endDate = new Date(detailYear, detailMonth + 1, 0);
+            let totalHadir = 0,
+                totalIzin = 0,
+                totalTidak = 0;
+            const statusCounts = { hadir: 0, izin: 0, tidak: 0, libur: 0, belum: 0 };
+            const dailyData = {};
+
+            filtered.forEach(emp => {
+                const att = attendance[emp.id] || {};
+                const current = new Date(startDate);
+                while (current <= endDate) {
+                    const dateStr = current.toISOString().slice(0, 10);
+                    const status = att[dateStr] || 'belum';
+                    if (status === 'hadir') { totalHadir++;
+                        statusCounts.hadir++; } else if (status === 'izin') { totalIzin++;
+                        statusCounts.izin++; } else if (status === 'tidak') { totalTidak++;
+                        statusCounts.tidak++; } else if (status === 'libur') { statusCounts.libur++; } else if (
+                        status === 'belum') { statusCounts.belum++; }
+                    if (!dailyData[dateStr]) dailyData[dateStr] = { hadir: 0, izin: 0, tidak: 0 };
+                    if (status === 'hadir') dailyData[dateStr].hadir++;
+                    else if (status === 'izin') dailyData[dateStr].izin++;
+                    else if (status === 'tidak') dailyData[dateStr].tidak++;
+                    current.setDate(current.getDate() + 1);
+                }
+            });
+
+            document.getElementById('totalHadir').textContent = totalHadir;
+            document.getElementById('totalIzin').textContent = totalIzin;
+            document.getElementById('totalTidakHadir').textContent = totalTidak;
+
+            const tbody = document.getElementById('summaryBody');
+            tbody.innerHTML = '';
+            if (filtered.length === 0) {
+                tbody.innerHTML =
+                    '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:20px;">Belum ada data karyawan. Tambahkan karyawan di tab Data Karyawan.</td></tr>';
+                return;
+            }
+
+            filtered.forEach((emp, i) => {
+                const att = attendance[emp.id] || {};
+                const current = new Date(startDate);
+                let hadir = 0,
+                    izin = 0,
+                    tidak = 0,
+                    libur = 0,
+                    belum = 0;
+                while (current <= endDate) {
+                    const dateStr = current.toISOString().slice(0, 10);
+                    const status = att[dateStr] || 'belum';
+                    if (status === 'hadir') hadir++;
+                    else if (status === 'izin') izin++;
+                    else if (status === 'tidak') tidak++;
+                    else if (status === 'libur') libur++;
+                    else if (status === 'belum') belum++;
+                    current.setDate(current.getDate() + 1);
+                }
+                const totalRecorded = hadir + izin + tidak + libur;
+                const pct = totalRecorded > 0 ? ((hadir / totalRecorded) * 100).toFixed(1) : 0;
+                const color = pct >= 80 ? '#1a8a5a' : pct >= 50 ? '#b8860b' : '#c0392b';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML =
+                    `
+                            <td>${i+1}</td>
+                            <td><strong>${emp.name}</strong></td>
+                            <td>${emp.department || '-'}</td>
+                            <td style="color:#1a8a5a;font-weight:700;">${hadir}</td>
+                            <td style="color:#b8860b;font-weight:700;">${izin}</td>
+                            <td style="color:#c0392b;font-weight:700;">${tidak}</td>
+                            <td style="color:#8a88b0;font-weight:700;">${libur}</td>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <div style="flex:1;height:4px;background:var(--border);border-radius:4px;min-width:30px;">
+                                        <div style="width:${pct}%;height:100%;background:${color};border-radius:4px;"></div>
+                                    </div>
+                                    <span style="font-weight:700;font-size:11px;color:${color};">${pct}%</span>
+                                </div>
+                            </td>
+                        `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('summaryCount').textContent = filtered.length + ' karyawan';
+
+            updateCharts(filtered, dailyData, statusCounts);
+        }
+
+        function updateCharts(filtered, dailyData, statusCounts) {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const isMono = document.documentElement.getAttribute('data-theme') === 'monochrome';
+            const textColor = isDark ? '#c8c4dc' : (isMono ? '#1a1a1a' : '#2a2a4a');
+            const gridColor = isDark ? 'rgba(255,255,255,0.08)' : (isMono ? 'rgba(0,0,0,0.06)' : 'rgba(0,0,0,0.04)');
+
+            const colors = isMono ? ['#333333', '#555555', '#777777', '#999999', '#bbbbbb'] : ['#1a8a5a', '#c0392b',
+                '#b8860b', '#8a88b0', '#cccccc'
+            ];
+
+            const ctx1 = document.getElementById('attendanceChart').getContext('2d');
+            if (charts.attendance) charts.attendance.destroy();
+            charts.attendance = new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Hadir', 'Tidak Hadir', 'Izin', 'Libur', 'Belum'],
+                    datasets: [{ data: [statusCounts.hadir || 1, statusCounts.tidak || 1, statusCounts.izin ||
+                            1, statusCounts.libur || 1, statusCounts.belum || 1
+                        ], backgroundColor: colors, borderWidth: 0, hoverOffset: 8 }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: textColor,
+                                font: { size: 10, weight: '600' },
+                                padding: 10,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        }
+                    }
+                }
+            });
+
+            const deptCounts = {};
+            filtered.forEach(emp => { deptCounts[emp.department || 'Tanpa Dept'] = (deptCounts[emp.department ||
+                'Tanpa Dept'] || 0) + 1; });
+            const deptColors = isMono ? ['#222', '#444', '#666', '#888', '#333', '#555', '#777'] :
+                ['#1a2a6c', '#2d4a8e', '#1a8a5a', '#b8860b', '#c0392b', '#5b4a8e', '#2a6c8e'];
+
+            const ctx2 = document.getElementById('deptChart').getContext('2d');
+            if (charts.dept) charts.dept.destroy();
+            charts.dept = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(deptCounts),
+                    datasets: [{ label: 'Jumlah', data: Object.values(deptCounts),
+                        backgroundColor: deptColors.slice(0, Object.keys(deptCounts).length),
+                        borderRadius: 6, barPercentage: 0.5 }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, color: textColor, font: { size: 9, weight: '600' } },
+                            grid: { color: gridColor, drawBorder: false }
+                        },
+                        x: {
+                            ticks: { color: textColor, font: { size: 8, weight: '600' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            const dates = Object.keys(dailyData).sort();
+            const hadirData = dates.map(d => dailyData[d].hadir || 0);
+            const izinData = dates.map(d => dailyData[d].izin || 0);
+            const tidakData = dates.map(d => dailyData[d].tidak || 0);
+
+            const lineColors = isMono ? ['#222', '#555', '#888'] : ['#1a8a5a', '#b8860b', '#c0392b'];
+
+            const ctx3 = document.getElementById('trendChart').getContext('2d');
+            if (charts.trend) charts.trend.destroy();
+            charts.trend = new Chart(ctx3, {
+                type: 'line',
+                data: {
+                    labels: dates.map(d => d.slice(5)),
+                    datasets: [
+                        { label: 'Hadir', data: hadirData, borderColor: lineColors[0],
+                            backgroundColor: isMono ? 'rgba(0,0,0,0.04)' : 'rgba(26,138,90,0.08)',
+                            fill: true, tension: 0.4, pointRadius: 3 },
+                        { label: 'Izin', data: izinData, borderColor: lineColors[1],
+                            backgroundColor: isMono ? 'rgba(0,0,0,0.03)' : 'rgba(184,134,11,0.06)',
+                            fill: true, tension: 0.4, pointRadius: 3 },
+                        { label: 'Tidak', data: tidakData, borderColor: lineColors[2],
+                            backgroundColor: isMono ? 'rgba(0,0,0,0.02)' : 'rgba(192,57,43,0.06)',
+                            fill: true, tension: 0.4, pointRadius: 3 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: textColor,
+                                font: { size: 9, weight: '600' },
+                                padding: 8,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: textColor, font: { size: 8, weight: '600' }, stepSize: 1 },
+                            grid: { color: gridColor, drawBorder: false }
+                        },
+                        x: {
+                            ticks: { color: textColor, font: { size: 7, weight: '600' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            const ctx4 = document.getElementById('statusChart').getContext('2d');
+            if (charts.status) charts.status.destroy();
+            charts.status = new Chart(ctx4, {
+                type: 'pie',
+                data: {
+                    labels: ['Hadir', 'Tidak Hadir', 'Izin', 'Libur', 'Belum'],
+                    datasets: [{ data: [statusCounts.hadir || 1, statusCounts.tidak || 1, statusCounts.izin ||
+                            1, statusCounts.libur || 1, statusCounts.belum || 1
+                        ], backgroundColor: colors, borderWidth: 0, hoverOffset: 8 }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: textColor,
+                                font: { size: 10, weight: '600' },
+                                padding: 10,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ============================================================
+        // BACKUP EXCEL (tidak diubah)
+        // ============================================================
+        function backupToExcel() {
+            if (employees.length === 0) {
+                showToast('⚠️ Belum ada data untuk diexport');
+                return;
+            }
+
+            const companyName = localStorage.getItem('companyName') || 'PT Maju Jaya';
+            const grouped = {};
+            employees.forEach(emp => {
+                const dept = emp.department || 'Tanpa Departemen';
+                if (!grouped[dept]) grouped[dept] = [];
+                grouped[dept].push({
+                    'ID': emp.id,
+                    'Nama': emp.name,
+                    'Departemen': emp.department || '',
+                    'Telepon': emp.phone || '',
+                    'Alamat': emp.address || '',
+                    'Tanggal Bergabung': emp.joinDate || '',
+                    'Gaji Pokok': emp.salary || 0,
+                    'Potongan': emp.deduction || 0,
+                    'Keterangan Potongan': emp.deductionNote || '-'
+                });
+            });
+
+            const wb = XLSX.utils.book_new();
+
+            const summaryData = [
+                ['LAPORAN BACKUP DATA ABSENSI'],
+                ['Perusahaan:', companyName],
+                ['Tanggal Export:', new Date().toLocaleString('id-ID')],
+                ['Total Karyawan:', employees.length],
+                [],
+                ['Departemen', 'Jumlah Karyawan']
+            ];
+            for (let dept in grouped) {
+                summaryData.push([dept, grouped[dept].length]);
+            }
+            const summaryWs = XLSX.utils.aoa_to_sheet(summaryData);
+            XLSX.utils.book_append_sheet(wb, summaryWs, 'Ringkasan');
+
+            for (let dept in grouped) {
+                const ws = XLSX.utils.json_to_sheet(grouped[dept]);
+                ws['!cols'] = [{ wch: 8 }, { wch: 20 }, { wch: 15 }, { wch: 18 }, { wch: 30 }, { wch: 18 }, { wch: 15 },
+                { wch: 15 }, { wch: 20 }
+                ];
+                XLSX.utils.book_append_sheet(wb, ws, dept.substring(0, 31));
+            }
+
+            const allData = employees.map(emp => ({
+                'ID': emp.id,
+                'Nama': emp.name,
+                'Departemen': emp.department || '',
+                'Telepon': emp.phone || '',
+                'Alamat': emp.address || '',
+                'Tanggal Bergabung': emp.joinDate || '',
+                'Gaji Pokok': emp.salary || 0,
+                'Potongan': emp.deduction || 0,
+                'Keterangan Potongan': emp.deductionNote || '-'
+            }));
+            const allWs = XLSX.utils.json_to_sheet(allData);
+            allWs['!cols'] = [{ wch: 8 }, { wch: 20 }, { wch: 15 }, { wch: 18 }, { wch: 30 }, { wch: 18 }, { wch: 15 },
+            { wch: 15 }, { wch: 20 }
+            ];
+            XLSX.utils.book_append_sheet(wb, allWs, 'Semua Karyawan');
+
+            const attData = [];
+            employees.forEach(emp => {
+                const att = attendance[emp.id] || {};
+                const row = { 'ID': emp.id, 'Nama': emp.name };
+                for (let d = 1; d <= 31; d++) {
+                    const dateStr = `2026-07-${String(d).padStart(2,'0')}`;
+                    const status = att[dateStr] || 'belum';
+                    const labels = { 'hadir': 'H', 'izin': 'I', 'tidak': 'T', 'libur': 'L', 'belum': 'B' };
+                    row[`Hari ${d}`] = labels[status] || '-';
+                }
+                attData.push(row);
+            });
+            const attWs = XLSX.utils.json_to_sheet(attData);
+            XLSX.utils.book_append_sheet(wb, attWs, 'Absensi');
+
+            const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            const blob = new Blob([wbout], { type: 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup-absensi-${new Date().toISOString().slice(0,10)}.xlsx`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('✅ Data berhasil diexport!');
+        }
+
+        // ============================================================
+        // RESTORE DATA (tidak diubah)
+        // ============================================================
+        function restoreData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let data;
+                    if (file.name.endsWith('.json')) {
+                        data = JSON.parse(e.target.result);
+                    } else {
+                        const workbook = XLSX.read(e.target.result, { type: 'array' });
+                        const sheet = workbook.Sheets['Semua Karyawan'];
+                        if (!sheet) { alert('Sheet "Semua Karyawan" tidak ditemukan!'); return; }
+                        const json = XLSX.utils.sheet_to_json(sheet);
+                        data = { employees: json.map(row => ({
+                                id: row['ID'] || 0,
+                                name: row['Nama'] || '',
+                                department: row['Departemen'] || '',
+                                phone: row['Telepon'] || '',
+                                address: row['Alamat'] || '',
+                                joinDate: row['Tanggal Bergabung'] || '',
+                                salary: row['Gaji Pokok'] || 0,
+                                deduction: row['Potongan'] || 0,
+                                deductionNote: row['Keterangan Potongan'] || '-'
+                            })) };
+                    }
+
+                    if (data.employees && data.employees.length > 0) {
+                        employees = data.employees;
+                        attendance = {};
+                        employees.forEach(emp => {
+                            attendance[emp.id] = {};
+                            // TIDAK ADA PRE-POPULASI — semua hari default 'belum'
+                        });
+                        populateDepartmentFilter();
+                        populateDeptFilterEmployee();
+                        renderEmployees();
+                        updateDashboard();
+                        saveToStorage();
+                        showToast('✅ Restore data berhasil! ' + employees.length + ' karyawan dimuat.');
+                    } else {
+                        alert('Format file tidak valid atau tidak ada data!');
+                    }
+                } catch (err) {
+                    alert('Error membaca file: ' + err.message);
+                }
+            };
+            if (file.name.endsWith('.json')) {
+                reader.readAsText(file);
+            } else {
+                reader.readAsArrayBuffer(file);
+            }
+            event.target.value = '';
+        }
+
+        // ============================================================
+        // SETTINGS (tidak diubah)
+        // ============================================================
+        function editCompanyName() {
+            const current = localStorage.getItem('companyName') || 'PT Maju Jaya';
+            const newName = prompt('Nama Perusahaan:', current);
+            if (newName && newName.trim()) {
+                localStorage.setItem('companyName', newName.trim());
+                document.getElementById('appTitle').innerHTML =
+                    `${newName.trim()} - <span>Rekap Absensi</span>`;
+                showToast('✅ Nama perusahaan diperbarui');
+            }
+        }
+
+        function clearAllData() {
+            if (!confirm('Hapus semua data? (karyawan, absensi, dll)')) return;
+            if (!confirm('Yakin? Data tidak bisa dikembalikan!')) return;
+            employees = [];
+            attendance = {};
+            nextId = 1;
+            saveToStorage();
+            populateDepartmentFilter();
+            populateDeptFilterEmployee();
+            renderEmployees();
+            updateDashboard();
+            showToast('🗑️ Semua data dihapus');
+        }
+
+        // ============================================================
+        // HELPERS
+        // ============================================================
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                return `${parts[2]} ${months[parseInt(parts[1])-1]} ${parts[0]}`;
+            }
+            return dateStr;
+        }
+
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        function searchEmployee() {
+            const q = document.getElementById('searchKaryawan').value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.employee-card');
+            let visible = 0;
+            cards.forEach(card => {
+                const name = card.dataset.name || '';
+                const dept = card.dataset.department || '';
+                if (name.includes(q) || dept.toLowerCase().includes(q)) {
+                    card.style.display = 'block';
+                    visible++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            const deptFilter = document.getElementById('deptFilterEmployee').value;
+            if (deptFilter === 'all') {
+                document.getElementById('filteredCount').textContent =
+                    visible > 0 ? `Menampilkan ${visible} karyawan` : 'Tidak ada karyawan';
+            }
+        }
+
+        function exportData() {
+            backupToExcel();
+        }
+
+        // ============================================================
+        // GLOBAL
+        // ============================================================
+        window.setTheme = setTheme;
+        window.toggleThemeDropdown = toggleThemeDropdown;
+        window.openAddModal = openAddModal;
+        window.openEditModal = openEditModal;
+        window.closeModal = closeModal;
+        window.saveEmployee = saveEmployee;
+        window.deleteEmployee = deleteEmployee;
+        window.openDetailModal = openDetailModal;
+        window.closeDetailModal = closeDetailModal;
+        window.openDateModal = openDateModal;
+        window.closeDateModal = closeDateModal;
+        window.selectStatus = selectStatus;
+        window.saveDateStatus = saveDateStatus;
+        window.changeDetailMonth = changeDetailMonth;
+        window.printDetail = printDetail;
+        window.printThermal = printThermal;
+        window.searchEmployee = searchEmployee;
+        window.exportData = exportData;
+        window.updateDashboard = updateDashboard;
+        window.filterEmployeeByDept = filterEmployeeByDept;
+        window.backupToExcel = backupToExcel;
+        window.restoreData = restoreData;
+        window.editCompanyName = editCompanyName;
+        window.clearAllData = clearAllData;
+        window.showToast = showToast;
+        window.formatNumber = formatNumber;
+        window.formatDate = formatDate;
+    </script>
+</body>
+</html>
